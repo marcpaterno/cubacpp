@@ -21,11 +21,16 @@ namespace cubacpp {
     };
   }
 
+  // All integration functions in cubacpp return an object of type
+  // integration_result. This object contains the output of the
+  // underlying CUBA integration routine called.
+
   struct integration_result {
-    int status;
-    double value;
-    double error;
-    double prob;
+    double value; // the best estimate of the integral
+    double error; // the estimated uncertainty of the integral
+    double prob;  // the chisquared probability; see CUBA docs
+    int neval;    // the number of integrand evalutions used
+    int status;   // 0 indicates convergence, anything else failure
 
     bool
     converged() const
@@ -37,8 +42,8 @@ namespace cubacpp {
   std::ostream&
   operator<<(std::ostream& os, integration_result const& r)
   {
-    os << "Status: " << r.status << " value: " << r.value << " +/- " << r.error
-       << " prob: " << r.prob;
+    os << "Value: " << r.value << " +/- " << r.error << " prob: " << r.prob
+       << " neval: " << r.neval << " status: " << r.status;
     return os;
   }
 
@@ -94,7 +99,7 @@ namespace cubacpp {
           &val,
           &err,
           &prob);
-    return {fail, val, err, prob};
+    return {val, err, prob, neval, fail};
   }
 
   template <class F>
@@ -138,7 +143,7 @@ namespace cubacpp {
           &val,
           &err,
           &prob);
-    return {fail, val, err, prob};
+    return {val, err, prob, neval, fail};
   }
 
   template <class F>

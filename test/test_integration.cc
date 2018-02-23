@@ -9,15 +9,21 @@
 // operator(), the function call operator, which takes one or more doubles (or
 // types that can be converted to doubles).
 
-struct MyFunc {
-  //static int constexpr ndim = 2; // constexpr qualification implies const
-
+class  MyFunc {
+  public:
+    explicit MyFunc(double mul) : multiplier(mul) { };
+  
   double
   operator()(double x, double y) const
   {
-    return 3.0 * x * y * (x + y);
+    return multiplier * x * y * (x + y);
   }
+
+  private:
+    double multiplier;
 };
+
+double freefun(double x, double y) { return 3. * x * y * (x+y); };
 
 // Here is an example main program that exercises our integration routines.
 int
@@ -27,8 +33,8 @@ main()
   // used in MPI program, so parallelization through CUBA's internal forking
   // mechanism would cause conflicts with MPI.
   cubacores(0, 0);
-
-  MyFunc ff;
+  
+  MyFunc ff{3.0};
   
   double constexpr epsrel = 1.0e-3;   // relative error goal
   double constexpr epsabs = 1.0e-12;  // absolute error goal
@@ -38,10 +44,11 @@ main()
   // Our integration functions return a convergence status code, a value for the
   // integral, an uncertaintly, and a "chi-squared probability". We can unpack
   // them all on one line, using a "structured binding".
-  auto [rc, val, err, prob] = cubacpp::VegasIntegrate(ff, epsrel, epsabs);
+  auto [val, err, prob, neval, status] = cubacpp::VegasIntegrate(ff, epsrel, epsabs);
   std::cout << "Vegas\n";
-  std::cout << "Status: " << rc << " value: " << val << " +/- " << err
-            << " prob: " << prob << std::endl;
+  std::cout << "Value: " << val << " +/- " << err
+            << " prob: " << prob << " neval: " << neval
+            << " status: " << status << std::endl;
 
   // We can also just capture the integration_results struct as one object.
   auto res = cubacpp::CuhreIntegrate(ff, epsrel, epsabs);
@@ -52,5 +59,9 @@ main()
   // We can express the same integrand in a lambda expression, and pass it to
   // the integration routines.
   auto res2 = cubacpp::CuhreIntegrate([](double x, double y) { return 3.*x*y*(x+y); }, epsrel, epsabs);
-  std::cout << res2;
+  std::cout << res2 << std::endl;
+
+  auto res3 = cubacpp::CuhreIntegrate(&freefun, epsrel, epsabs);
+  std::cout << res3 << std::endl;
 }
+

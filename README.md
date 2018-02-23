@@ -9,7 +9,7 @@ by the features of the C++ programming language.
 
 ### Obtaining cubacpp
 
-Please clone the repository! If you wish to contribute, for the repository, and
+Please clone the repository! If you wish to contribute, fork the repository, and
 send me pull requests.
 
 ### Obtaining  and building CUBA
@@ -28,6 +28,12 @@ use `cubacpp`, you will need a compiler that support C++17. GCC v7 meets the
 need, when run with the flag `-std=c++17`. Clang v5 meets the need, also when
 run with flag `-std=c++17`. I would be happy to receive reports of other 
 compilers that also suffice.
+
+The `test` directory contains an example showing how to use the integration
+functions provided by `cubacpp`. It also contains a GNUmakefile that can be
+used to build the example. You may need to modify the variable definitions
+at the top of the file to reflect the compiler you have installed, and the
+location in which you have installed CUBA.
 
 ## Using cubacpp
 
