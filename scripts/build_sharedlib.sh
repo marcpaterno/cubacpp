@@ -30,7 +30,7 @@ make install || die "Failed to install static library"
 cd ${INSTALL_DIR}/lib || die "Failed to move to ${INSTALL_DIR}/lib"
 ar xv libcuba.a || die "Failed to unpack static library"
 ${CC} -shared *.o -o libcuba.so || die "Failed to build shared library"
-for f in * ; do [[ "$f" != "libcuba.so" ]] && rm "$f" ; done || die "Failed to remove stray files"
+rm -f "__.SYMDEF SORTED" {,ll}{Vegas,Suave,Divonne,Cuhre}{,_}.o {Fork,Global}{,_}.o Data.o libcuba.a || die "Failed to remove stray files"
 popd
 if [[ -d "${WORKDIR}" ]]; then
     rm -r "${WORKDIR}" || die "Failed to clean up workdir ${WORKDIR}"
