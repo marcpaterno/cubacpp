@@ -1,5 +1,6 @@
 #include <array>
 #include <iostream>
+#include <cmath>
 #include <tuple>
 #include "cubacpp/cubacpp.hh"
 
@@ -60,8 +61,14 @@ main()
   // the integration routines.
   auto res2 = cubacpp::CuhreIntegrate([](double x, double y) { return 3.*x*y*(x+y); }, epsrel, epsabs);
   std::cout << res2 << std::endl;
-
   auto res3 = cubacpp::CuhreIntegrate(&freefun, epsrel, epsabs);
   std::cout << res3 << std::endl;
+
+  auto hard = [](double x, double y, double z) { 
+    auto arg = x + y*y + z*z*z;
+    return 1.0/std::sqrt(arg)/1.088500561118898;
+  };
+  std::cout << cubacpp::VegasIntegrate(hard, 1.e-6, epsabs, 0, 0, 1000*1000) << std::endl;
+  std::cout << cubacpp::CuhreIntegrate(hard, 1.e-6, epsabs, 0, 0, 1000*1000) << std::endl;
 }
 

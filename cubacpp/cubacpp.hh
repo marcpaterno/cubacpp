@@ -29,7 +29,7 @@ namespace cubacpp {
     double value; // the best estimate of the integral
     double error; // the estimated uncertainty of the integral
     double prob;  // the chisquared probability; see CUBA docs
-    int neval;    // the number of integrand evalutions used
+    long long neval;    // the number of integrand evalutions used
     int status;   // 0 indicates convergence, anything else failure
 
     bool
@@ -53,8 +53,8 @@ namespace cubacpp {
                  double epsrel,
                  double epsabs,
                  int flags = 0,
-                 int mineval = 0,
-                 int maxeval = 50000,
+                 long long mineval = 0,
+                 long long maxeval = 50000,
                  int key = -1)
   {
     // If key was not specified, deduce the highest order we can use based on
@@ -75,12 +75,12 @@ namespace cubacpp {
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
     int nregions = 0;
-    int neval = 0;
+    long long neval = 0;
     int fail = 0;
     double val = 0.0;
     double err = 0.0;
     double prob = 0.0;
-    Cuhre(detail::integrand_traits<F>::ndim,
+    llCuhre(detail::integrand_traits<F>::ndim,
           1,
           igrand,
           (void*)&f,
@@ -108,20 +108,20 @@ namespace cubacpp {
                  double epsrel,
                  double epsabs,
                  int flags = 0,
-                 int mineval = 0,
-                 int maxeval = 50000,
-                 int nstart = 1000,
-                 int nincrease = 500,
-                 int nbatch = 1000)
+                 long long mineval = 0,
+                 long long  maxeval = 50000,
+                 long long  nstart = 1000,
+                 long long  nincrease = 500,
+                 long long nbatch = 1000)
   {
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
-    int neval = 0;
+    long long neval = 0;
     int fail = 0;
     double val = 0.0;
     double err = 0.0;
     double prob = 0.0;
-    Vegas(detail::integrand_traits<F>::ndim,
+    llVegas(detail::integrand_traits<F>::ndim,
           1,
           igrand,
           (void*)&f,
