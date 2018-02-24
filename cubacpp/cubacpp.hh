@@ -26,11 +26,11 @@ namespace cubacpp {
   // underlying CUBA integration routine called.
 
   struct integration_result {
-    double value; // the best estimate of the integral
-    double error; // the estimated uncertainty of the integral
-    double prob;  // the chisquared probability; see CUBA docs
-    long long neval;    // the number of integrand evalutions used
-    int status;   // 0 indicates convergence, anything else failure
+    double value;    // the best estimate of the integral
+    double error;    // the estimated uncertainty of the integral
+    double prob;     // the chisquared probability; see CUBA docs
+    long long neval; // the number of integrand evalutions used
+    int status;      // 0 indicates convergence, anything else failure
 
     bool
     converged() const
@@ -45,6 +45,52 @@ namespace cubacpp {
     os << "Value: " << r.value << " +/- " << r.error << " prob: " << r.prob
        << " neval: " << r.neval << " status: " << r.status;
     return os;
+  }
+
+  template <class F>
+  integration_result
+  SuaveIntegrate(F const& f,
+                 double epsrel,
+                 double epsabs,
+                 int flags = 0,
+                 long long mineval = 0,
+                 long long maxeval = 50000,
+                 long long nstart = 1000,
+                 long long nnew = 1000,
+                 long long nmin = 2,
+                 double flatness = 25)
+  {
+    integrand_t igrand = detail::integrand<F>;
+    constexpr int nvec = 1;
+    int nregions = 0;
+    long long neval = 0;
+    int fail = 0;
+    double val = 0.0;
+    double err = 0.0;
+    double prob = 0.0;
+    llSuave(detail::integrand_traits<F>::ndim,
+            1,
+            igrand,
+            (void*)&f,
+            nvec,
+            epsrel,
+            epsabs,
+            flags,
+            0, // seed
+            mineval,
+            maxeval,
+            nnew,
+            nmin,
+            flatness,
+            nullptr,
+            nullptr,
+            &nregions,
+            &neval,
+            &fail,
+            &val,
+            &err,
+            &prob);
+    return {val, err, prob, neval, fail};
   }
 
   template <class F>
@@ -72,6 +118,8 @@ namespace cubacpp {
           key = 9;
       }
     }
+    if (key != 7 && key != 9 && key != 11 && key != 13)
+      return {0., 0., 0., 0, -2};
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
     int nregions = 0;
@@ -81,24 +129,24 @@ namespace cubacpp {
     double err = 0.0;
     double prob = 0.0;
     llCuhre(detail::integrand_traits<F>::ndim,
-          1,
-          igrand,
-          (void*)&f,
-          nvec,
-          epsrel,
-          epsabs,
-          flags,
-          mineval,
-          maxeval,
-          key,
-          nullptr,
-          nullptr,
-          &nregions,
-          &neval,
-          &fail,
-          &val,
-          &err,
-          &prob);
+            1,
+            igrand,
+            (void*)&f,
+            nvec,
+            epsrel,
+            epsabs,
+            flags,
+            mineval,
+            maxeval,
+            key,
+            nullptr,
+            nullptr,
+            &nregions,
+            &neval,
+            &fail,
+            &val,
+            &err,
+            &prob);
     return {val, err, prob, neval, fail};
   }
 
@@ -109,9 +157,9 @@ namespace cubacpp {
                  double epsabs,
                  int flags = 0,
                  long long mineval = 0,
-                 long long  maxeval = 50000,
-                 long long  nstart = 1000,
-                 long long  nincrease = 500,
+                 long long maxeval = 50000,
+                 long long nstart = 1000,
+                 long long nincrease = 500,
                  long long nbatch = 1000)
   {
     integrand_t igrand = detail::integrand<F>;
@@ -122,27 +170,27 @@ namespace cubacpp {
     double err = 0.0;
     double prob = 0.0;
     llVegas(detail::integrand_traits<F>::ndim,
-          1,
-          igrand,
-          (void*)&f,
-          nvec,
-          epsrel,
-          epsabs,
-          flags,
-          0, // seed
-          mineval,
-          maxeval,
-          nstart,
-          nincrease,
-          nbatch,
-          0,
-          nullptr,
-          nullptr,
-          &neval,
-          &fail,
-          &val,
-          &err,
-          &prob);
+            1,
+            igrand,
+            (void*)&f,
+            nvec,
+            epsrel,
+            epsabs,
+            flags,
+            0, // seed
+            mineval,
+            maxeval,
+            nstart,
+            nincrease,
+            nbatch,
+            0,
+            nullptr,
+            nullptr,
+            &neval,
+            &fail,
+            &val,
+            &err,
+            &prob);
     return {val, err, prob, neval, fail};
   }
 
