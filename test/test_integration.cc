@@ -95,6 +95,4 @@ main()
             << std::endl;
   std::cout << "Suave -> " << cubacpp::SuaveIntegrate(f29, epsrel2, epsabs2)
             << std::endl;
-  std::cout << "Cuhre -> " << cubacpp::CuhreIntegrate(f29, epsrel2, epsabs2)
-            << std::endl;
 }

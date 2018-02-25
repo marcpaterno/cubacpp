@@ -75,7 +75,11 @@ of the CUBA documentation.
 
 1. `int ndim`: This value is determined automatically from the
     number of arguments required to call the user-supplied
-    integrand.
+    integrand. Note that the Cuhre algorithm requires an integrand
+    which takes at least two arguments; trying to use it with
+    a function of fewer arguments will produce a compilation
+    failure in `cubacpp`, rather then the runtime error of
+    CUBA.
 2. `int ncomp`: The value is set to 1 by `cubacpp`.
 3. `integrand`: This function is automatically generated based
    on the user-supplied integrand, supplied as any callable C++

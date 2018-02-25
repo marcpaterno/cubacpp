@@ -105,8 +105,10 @@ namespace cubacpp {
   {
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
+    constexpr auto N = detail::integrand_traits<F>::ndim;
+    static_assert(N >= 2, "Cuhre requires 2 or more dimension in the integrand");
     if (key < 0) {
-      switch (detail::integrand_traits<F>::ndim) {
+      switch (N) {
         case 1:
         case 2:
           key = 13;
