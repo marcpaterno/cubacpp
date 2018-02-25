@@ -48,25 +48,25 @@ main()
   // Our integration functions return a convergence status code, a value for the
   // integral, an uncertaintly, and a "chi-squared probability". We can unpack
   // them all on one line, using a "structured binding".
-  auto [val, err, prob, neval, status] =
+  auto[val, err, prob, neval, status] =
     cubacpp::VegasIntegrate(ff, epsrel, epsabs);
-  std::cout << "Vegas\n";
-  std::cout << "Value: " << val << " +/- " << err << " prob: " << prob
+  std::cout << "Vegas -> "
+            << "Value: " << val << " +/- " << err << " prob: " << prob
             << " neval: " << neval << " status: " << status << std::endl;
 
   // We can also just capture the integration_results struct as one object.
   auto res = cubacpp::CuhreIntegrate(ff, epsrel, epsabs);
   std::cout << "Cuhre has " << (res.converged() ? "" : "not ")
             << "converged.\n";
-  std::cout << res << std::endl;
+  std::cout << "Cuhre -> " << res << std::endl;
 
   // We can express the same integrand in a lambda expression, and pass it to
   // the integration routines.
   auto res2 = cubacpp::CuhreIntegrate(
     [](double x, double y) { return 3. * x * y * (x + y); }, epsrel, epsabs);
-  std::cout << res2 << std::endl;
+  std::cout << "Cuhre -> " << res2 << std::endl;
   auto res3 = cubacpp::CuhreIntegrate(&freefun, epsrel, epsabs);
-  std::cout << res3 << std::endl;
+  std::cout << "Cuhre -> " << res3 << std::endl;
   std::cout << '\n';
   auto hard = [](double x, double y, double z) {
     auto arg = x + y * y + z * z * z;
@@ -74,22 +74,27 @@ main()
   };
   double epsrel2 = 1.0e-3; // make the integration routines work harder...
   double epsabs2 = 1.0e-12;
-  std::cout << cubacpp::VegasIntegrate(
+  std::cout << "Vegas -> "
+            << cubacpp::VegasIntegrate(
                  hard, epsrel2, epsabs, 0, 0, 2 * 1000 * 1000)
             << std::endl;
-  std::cout << cubacpp::CuhreIntegrate(
+  std::cout << "Cuhre -> "
+            << cubacpp::CuhreIntegrate(
                  hard, epsrel2, epsabs, 0, 0, 2 * 1000 * 1000)
             << std::endl;
-  std::cout << cubacpp::SuaveIntegrate(
+  std::cout << "Suave -> "
+            << cubacpp::SuaveIntegrate(
                  hard, epsrel2, epsabs, 0, 0, 2 * 1000 * 1000)
             << std::endl;
   std::cout << '\n';
   double const pi = 4.0 * std::atan(1.0);
-  std::cout << "pi: " << pi << std::endl;
   auto f29 = [pi](double x) {
     return 5. * pi * x * std::sin(3. * pi * x) * std::cos(2. * pi * x) / 3.;
   };
-  std::cout << cubacpp::VegasIntegrate(f29, epsrel2, epsabs2) << std::endl;
-  std::cout << cubacpp::SuaveIntegrate(f29, epsrel2, epsabs2) << std::endl;
-  std::cout << cubacpp::CuhreIntegrate(f29, epsrel2, epsabs2) << std::endl;
+  std::cout << "Vegas -> " << cubacpp::VegasIntegrate(f29, epsrel2, epsabs2)
+            << std::endl;
+  std::cout << "Suave -> " << cubacpp::SuaveIntegrate(f29, epsrel2, epsabs2)
+            << std::endl;
+  std::cout << "Cuhre -> " << cubacpp::CuhreIntegrate(f29, epsrel2, epsabs2)
+            << std::endl;
 }
