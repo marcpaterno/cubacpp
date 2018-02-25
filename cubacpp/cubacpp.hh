@@ -194,6 +194,13 @@ namespace cubacpp {
     return {val, err, prob, neval, fail};
   }
 
+  template <size_t N>
+  std::array<double, N> to_array(double const* x) {
+    std::array<double, N> res;
+    for (size_t i = 0; i < N; ++i) res[i] = x[i];
+    return res;
+  }
+
   template <class F>
   int
   detail::integrand(int const* ndim,
@@ -202,12 +209,10 @@ namespace cubacpp {
                     double f[],
                     void* obj)
   {
-    if (*ndim != detail::integrand_traits<F>::ndim)
-      return -999;
-    std::array<double, detail::integrand_traits<F>::ndim> args;
-    std::copy(x, x + detail::integrand_traits<F>::ndim, args.begin());
+    constexpr auto N = detail::integrand_traits<F>::ndim;
+    if (*ndim != N) return -999;
     F const fcn = *reinterpret_cast<F const*>(obj);
-    *f = std::apply(fcn, args);
+    *f = std::apply(fcn, to_array<N>(x));
     return 0;
   }
 }
