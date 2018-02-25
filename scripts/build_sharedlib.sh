@@ -15,7 +15,7 @@ CUBA_VERSION=4.2
 CUBA_TARBALL=Cuba-${CUBA_VERSION}
 
 INSTALL_DIR=$HOME
-CCFLAGS="-O3 -ffast-math -fomit-frame-pointer -march=native -fPIC"
+export CFLAGS="-O3 -ffast-math -fomit-frame-pointer -march=native -fPIC"
 CC=gcc
 
 workdir=$(mktemp -d -t XXXXXXXXXX) || die "Failed to create temporary directory"
