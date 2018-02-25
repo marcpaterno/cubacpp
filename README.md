@@ -150,6 +150,10 @@ of the CUBA documentation.
    A default value of -1 is supplied by `cubacpp`. If -1 is passed,
    `cubacpp` sets the degree of the rule to the maximum allowed,
    based on the dimension of the integrand.
+
+#### Divonne-specific arguments
+
+An interface to the Divonne algorithm is not yet implemented.
  
 ## Special notes for users of CosmoSIS
 
