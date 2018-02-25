@@ -1,6 +1,6 @@
 ## Multidimensional Integration in C++
 
-`cubacpp` provides a C++ binding for the excellent CUBA (http://www.feynarts.de/cuba/)
+`cubacpp` provides a C++ binding for the excellent [CUBA](http://www.feynarts.de/cuba)
 library. `cubacpp` provides no new integration facilities. It merely provides a
 more convenient syntax for use of the CUBA integration routines, made possible
 by the features of the C++ programming language.
@@ -15,7 +15,7 @@ send me pull requests.
 ### Obtaining  and building CUBA
 
 To use `cubacpp`, you must have a copy of the CUBA software, available from
-http://www.feynarts.de/cuba. The directory `scripts` contains a script for
+<http://www.feynarts.de/cuba>. The directory `scripts` contains a script for
 downloading and building CUBA into a dynamic library on a Linux system. This is
 the way CUBA is used in the projects in which I participate. You may need to
 adjust the variable settings in the script. Building CUBA requires only a
@@ -51,6 +51,106 @@ In each case, the supplied callable object must be callable with zero or more
 arguments of type `double`; thus the function arguments must either be `double`,
 or some other numeric type.
 
+### Issues with parallelism
+
+Because the main use case for `cubacpp` is in an MPI environment, use of CUBA's
+facilities for forking multiple processes to speed calculations is problematic.
+I recommend that users call `cubacores(0, 0)` before executing any `cubacpp`
+function calls.
+
+### Using the function templates
+
+The detailed description of the CUBA integration routines are available
+at the [CUBA web site](http://www.feynarts.de/cuba). We describe here how the arguments of
+the CUBA functions are determined from the `cubacpp` call.
+
+#### Common arguments
+
+These arguments are common to all the CUBA integration routines. Note that
+the `ll` versions (those using `long long int` argumebts) 
+ of the CUBA routines are used by `cubacpp`, so several
+of the arguments that are listed in the CUBA documentation as being of
+type `int` are in fact of type `long long int`, as described in section 7.4
+of the CUBA documentation.
+
+1. `int ndim`: This value is determined automatically from the
+    number of arguments required to call the user-supplied
+    integrand.
+2. `int ncomp`: The value is set to 1 by `cubacpp`.
+3. `integrand`: This function is automatically generated based
+   on the user-supplied integrand, supplied as any callable C++
+   object (e.g. a free function, an instance of a class with
+   a function call operator, or a lambda expression).
+4. `void* userdata`: This value passed is a pointer to the
+   function or other callable object passed as the integrand.
+5. `int nvec`: The value is set to 1 by `cubacpp`.
+6. `double epsrel, epsabs`: The values provided to the
+   `epsrel` and `epsabs` arguments of the `cubacpp` function
+   are passed to CUBA.
+7. `int flags`: The value provided by the `flags` argument
+   of the `cubacpp` functions is passed to CUBA.
+8. `int seed`: The value is set to 0 by `cubacpp`.
+9. `long long mineval`: The value supplied by the
+   user is passed to CUBA. A default of 0 is provided
+   by `cubacpp`.
+10. `long long int maxeval`: The value supplied by the user
+    is passed to CUBA. A default of 50,000 is provided
+    by `cubacpp`.
+11. `const char* statefile`: The value `nullptr` is supplied
+    to CUBA. Using a stored state file seems problematic in an
+    MPI environment.
+12. `void* spin`: The value `nullptr` is passed to CUBA. Using
+    CUBA to manage multiple operating system processes is
+    problematic in an MPI environment.
+13. `long long int neval`: The value returned by CUBA in this
+    output argument is returned in the `integration_result`
+    struct returned by all the `cubacpp` integration functions,
+    in the data member `neval`.
+14. `int fail`: The value returned by CUBA in this output
+    argument is returned in the `integration_result` struct
+    returned by all the `cubacpp` integration functions, in
+    the data member `status`.
+15. `double integral`: The value returned by CUBA in this output
+    argument is returned in the `integration_result` struct
+    returned by all the `cubacpp` integration functions, in the
+    data member `value`.
+16. `double error`: The value returned by CUBA in this output
+    argument is returned in the `integration_result` struct
+    returned by all the `cubacpp` integration functions, in the
+    data member `error`.
+17. `double prob`: The value returned by CUBA in this output
+    argument is returned in the `integration_result` struct
+    returned by all the `cubacpp` integration functions, in the
+    data member `prob`.
+
+#### Vegas-specific arguments
+
+1. `long long int nstart`: The value supplied by the user is passed
+   to Vegas. A default of 1000 is supplied by `cubacpp`.
+2. `long long int nbatch`: The value supplied by the user is passed
+   to Vegas. A default of 1000 is supplied by `cubacpp`.
+3. `integer gridno`: The value 0 passed to Vegas.
+
+#### Suave-specific arguments
+
+1. `int* nregions`: The returned value is not available through the `cubacpp`
+   interface.
+2. `long long int nnew`: The value supplied by the user is passed
+   to Suave. A default of 1000 is supplied by `cubacpp`.
+3. `long long int nmin`: The value supplied by the user is passed
+   to Suave. A default of 2 is provided by `cubacpp`.
+4. `double flatness`: The value supplied by the user is passed to
+   Suave. A default of 25.0 is provided by `cubacpp`.
+
+#### Cuhre-specific arguments
+
+1. `int* nregions`: The returned value is not available through the
+   `cubacpp` interface.
+2. `int key`: The value supplied by the user is passed to Cuhre.
+   A default value of -1 is supplied by `cubacpp`. If -1 is passed,
+   `cubacpp` sets the degree of the rule to the maximum allowed,
+   based on the dimension of the integrand.
+ 
 ## Special notes for users of CosmoSIS
 
 The `scripts` directory contains a `Dockerfile` suitable for use with the
