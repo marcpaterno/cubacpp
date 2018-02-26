@@ -67,7 +67,7 @@ the CUBA functions are determined from the `cubacpp` call.
 #### Common arguments
 
 These arguments are common to all the CUBA integration routines. Note that
-the `ll` versions (those using `long long int` argumebts) 
+the `ll` versions (those using `long long int` arguments) 
  of the CUBA routines are used by `cubacpp`, so several
 of the arguments that are listed in the CUBA documentation as being of
 type `int` are in fact of type `long long int`, as described in section 7.4
@@ -131,9 +131,11 @@ of the CUBA documentation.
 
 1. `long long int nstart`: The value supplied by the user is passed
    to Vegas. A default of 1000 is supplied by `cubacpp`.
-2. `long long int nbatch`: The value supplied by the user is passed
+2. `long long int nincrease`: The value supplied by the user is passed
+   to Vegas. A default of 500 is supplied by `cubacpp`.
+3. `long long int nbatch`: The value supplied by the user is passed
    to Vegas. A default of 1000 is supplied by `cubacpp`.
-3. `integer gridno`: The value 0 passed to Vegas.
+4. `integer gridno`: The value 0 passed to Vegas.
 
 #### Suave-specific arguments
 
