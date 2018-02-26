@@ -87,7 +87,7 @@ main()
                  hard, epsrel2, epsabs, 0, 0, 2 * 1000 * 1000)
             << std::endl;
   std::cout << '\n';
-  double const pi = 4.0 * std::atan(1.0);
+  double constexpr pi = 4.0 * std::atan(1.0);
   auto f29 = [pi](double x) {
     return 5. * pi * x * std::sin(3. * pi * x) * std::cos(2. * pi * x) / 3.;
   };
@@ -95,4 +95,17 @@ main()
             << std::endl;
   std::cout << "Suave -> " << cubacpp::SuaveIntegrate(f29, epsrel2, epsabs2)
             << std::endl;
+
+  // An example using a transformation of variables to integrate over
+  // a range different from (0,1):
+  constexpr double a = 1.0;      // lower bound
+  constexpr double b = 10. * pi; // upper bound
+  constexpr double scale = b - a;
+  auto sinxx = [scale, a](double x) {
+    auto const arg = scale * x + a;
+    return scale * std::sin(arg) / arg;
+  };
+  std::cout << "For the following the correct value is " << 0.5929460092104 << '\n';
+  std::cout << cubacpp::VegasIntegrate(sinxx, 1.e-3, 1.e-12) << std::endl;
+  std::cout << cubacpp::SuaveIntegrate(sinxx, 1.e-3, 1.e-12) << std::endl;
 }

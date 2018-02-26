@@ -106,7 +106,8 @@ namespace cubacpp {
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
     constexpr auto N = detail::integrand_traits<F>::ndim;
-    static_assert(N >= 2, "Cuhre requires 2 or more dimension in the integrand");
+    static_assert(N >= 2,
+                  "Cuhre requires 2 or more dimension in the integrand");
     if (key < 0) {
       switch (N) {
         case 1:
@@ -197,9 +198,12 @@ namespace cubacpp {
   }
 
   template <size_t N>
-  std::array<double, N> to_array(double const* x) {
+  std::array<double, N>
+  to_array(double const* x)
+  {
     std::array<double, N> res;
-    for (size_t i = 0; i < N; ++i) res[i] = x[i];
+    for (size_t i = 0; i < N; ++i)
+      res[i] = x[i];
     return res;
   }
 
@@ -212,7 +216,8 @@ namespace cubacpp {
                     void* obj)
   {
     constexpr auto N = detail::integrand_traits<F>::ndim;
-    if (*ndim != N) return -999;
+    if (*ndim != N)
+      return -999;
     F const fcn = *reinterpret_cast<F const*>(obj);
     *f = std::apply(fcn, to_array<N>(x));
     return 0;
