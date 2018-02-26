@@ -108,4 +108,8 @@ main()
   std::cout << "For the following the correct value is " << 0.5929460092104 << '\n';
   std::cout << cubacpp::VegasIntegrate(sinxx, 1.e-3, 1.e-12) << std::endl;
   std::cout << cubacpp::SuaveIntegrate(sinxx, 1.e-3, 1.e-12) << std::endl;
+
+  cubacpp::Vegas v;
+  v.maxeval = 100*1000*1000;
+  std::cout << v.integrate(sinxx, 1.e-3, 1.e-12) << std::endl;
 }

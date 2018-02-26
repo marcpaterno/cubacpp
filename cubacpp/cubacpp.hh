@@ -197,6 +197,21 @@ namespace cubacpp {
     return {val, err, prob, neval, fail};
   }
 
+  struct Vegas {
+    int flags = 0;
+    long long int mineval = 0;
+    long long int maxeval = 50000;
+    long long nstart = 1000;
+    long long nincrease = 500;
+    long long nbatch = 1000;
+
+    template <class F>
+    integration_result
+    integrate(F const& f, double epsrel, double epsabs) const {
+      return VegasIntegrate(f, epsrel, epsabs, flags, mineval, maxeval, nstart, nincrease, nbatch);
+    }
+  };
+
   template <size_t N>
   std::array<double, N>
   to_array(double const* x)
