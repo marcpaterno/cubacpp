@@ -112,4 +112,7 @@ main()
   cubacpp::Vegas v;
   v.maxeval = 100*1000*1000;
   std::cout << v.integrate(sinxx, 1.e-3, 1.e-12) << std::endl;
+  cubacpp::Suave s;
+  s.flags = 2;
+  std::cout << s.integrate(sinxx, 1.e-3, 1.e-12) << std::endl; 
 }
