@@ -68,6 +68,20 @@ namespace cubacpp {
             &prob);
     return {val, err, prob, neval, fail};
   }
+
+  struct Cuhre {
+    int flags = 0;
+    long long int mineval = 0;
+    long long int maxeval = 50000;
+    int key = -1;
+
+    template <class F>
+    integration_result
+    integrate(F const& f, double epsrel, double epsabs) const
+    {
+      return CuhreIntegrate(f, epsrel, epsabs, flags, mineval, maxeval, key);
+    }
+  };
 }
 
 #endif

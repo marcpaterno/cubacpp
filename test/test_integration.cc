@@ -115,4 +115,9 @@ main()
   cubacpp::Suave s;
   s.flags = 2;
   std::cout << s.integrate(sinxx, 1.e-3, 1.e-12) << std::endl; 
+  cubacpp::Cuhre c;
+  c.key = 7;
+  std::cout << c.integrate(hard, 1.e-3, 1.e-12) << std::endl;
+  c.key = 9;
+  std::cout << c.integrate(hard, 1.e-3, 1.e-12) << std::endl;
 }

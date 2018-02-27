@@ -55,8 +55,7 @@ namespace cubacpp {
     return {val, err, prob, neval, fail};
   }
 
-  struct Suave
-  {
+  struct Suave {
     int flags = 0;
     long long int mineval = 0;
     long long int maxeval = 50000;
@@ -69,9 +68,18 @@ namespace cubacpp {
     integration_result
     integrate(F const& f, double epsrel, double epsabs) const
     {
-      return SuaveIntegrate(f, epsrel, epsabs, flags, mineval, maxeval, nstart, nnew, nmin, flatness);
+      return SuaveIntegrate(f,
+                            epsrel,
+                            epsabs,
+                            flags,
+                            mineval,
+                            maxeval,
+                            nstart,
+                            nnew,
+                            nmin,
+                            flatness);
     }
-  }; 
+  };
 }
 
 #endif
