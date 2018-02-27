@@ -1,4 +1,5 @@
-#ifndef _ARITY_HH_
+#ifndef CUBACPP_ARITY_HH
+#define CUBACPP_ARITY_HH
 
 #include <type_traits>
 

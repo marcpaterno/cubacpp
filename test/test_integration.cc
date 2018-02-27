@@ -87,8 +87,8 @@ main()
                  hard, epsrel2, epsabs, 0, 0, 2 * 1000 * 1000)
             << std::endl;
   std::cout << '\n';
-  double constexpr pi = 4.0 * std::atan(1.0);
-  auto f29 = [pi](double x) {
+  double constexpr pi = 0x1.921fb54442d18p+1;
+  auto f29 = [](double x) {
     return 5. * pi * x * std::sin(3. * pi * x) * std::cos(2. * pi * x) / 3.;
   };
   std::cout << "Vegas -> " << cubacpp::VegasIntegrate(f29, epsrel2, epsabs2)
@@ -101,7 +101,7 @@ main()
   constexpr double a = 1.0;      // lower bound
   constexpr double b = 10. * pi; // upper bound
   constexpr double scale = b - a;
-  auto sinxx = [scale, a](double x) {
+  auto sinxx = [](double x) {
     auto const arg = scale * x + a;
     return scale * std::sin(arg) / arg;
   };
