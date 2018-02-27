@@ -37,8 +37,13 @@ location in which you have installed CUBA.
 
 ## Using cubacpp
 
-The user interface of `cubacpp` consists of a few function templates, one for
-each of the integration routines supplied by CUBA. Each of these function
+The user interface of `cubacpp` consists of a few function templates,
+and a few structs,
+one of each for
+each of the integration routines supplied by CUBA. 
+
+The simplest use of `cubacpp` is through the function templates.
+Each of the function
 templates takes, as its first argument, the function to be integrated. This
 integrand can be supplied as any C++ callable object:
 
@@ -51,11 +56,7 @@ In each case, the supplied callable object must be callable with zero or more
 arguments of type `double`; thus the function arguments must either be `double`,
 or some other numeric type.
 
-### Issues with parallelism
 
-Because the main use case for `cubacpp` is in an MPI environment, use of CUBA's
-facilities for forking multiple processes to speed calculations is problematic.
-I recommend that users call `cubacores(0, 0)` before executing any `cubacpp`
 function calls.
 
 ### Using the function templates
@@ -160,6 +161,22 @@ of the CUBA documentation.
 #### Divonne-specific arguments
 
 An interface to the Divonne algorithm is not yet implemented.
+
+### Using the integration structs
+
+Because there are so many function parameters that may be passed to each of the
+function templates, `cubacpp` also contains a struct for each integration
+algorithm, each of which contains a data member for each parameter that controls
+the integral evaluation, except for `epsrel` and `epsabs`. The individual
+parameters may be set by assigning to the relevant data members. The integration
+may then be done by calling the `integrate` member function of the struct,
+passing the function to be integrated, and the values of `epsrel` and `epsabs`.
+
+## Issues with parallelism
+
+Because the main use case for `cubacpp` is in an MPI environment, use of CUBA's
+facilities for forking multiple processes to speed calculations is problematic.
+I recommend that users call `cubacores(0, 0)` before executing any `cubacpp`
  
 ## Special notes for users of CosmoSIS
 
