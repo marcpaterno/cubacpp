@@ -48,7 +48,7 @@ main()
   // Our integration functions return a convergence status code, a value for the
   // integral, an uncertaintly, and a "chi-squared probability". We can unpack
   // them all on one line, using a "structured binding".
-  auto[val, err, prob, neval, status] =
+  auto [val, err, prob, neval, status] =
     cubacpp::VegasIntegrate(ff, epsrel, epsabs);
   std::cout << "Vegas -> "
             << "Value: " << val << " +/- " << err << " prob: " << prob
@@ -105,16 +105,17 @@ main()
     auto const arg = scale * x + a;
     return scale * std::sin(arg) / arg;
   };
-  std::cout << "For the following the correct value is " << 0.5929460092104 << '\n';
+  std::cout << "For the following the correct value is " << 0.5929460092104
+            << '\n';
   std::cout << cubacpp::VegasIntegrate(sinxx, 1.e-3, 1.e-12) << std::endl;
   std::cout << cubacpp::SuaveIntegrate(sinxx, 1.e-3, 1.e-12) << std::endl;
 
   cubacpp::Vegas v;
-  v.maxeval = 100*1000*1000;
+  v.maxeval = 100 * 1000 * 1000;
   std::cout << v.integrate(sinxx, 1.e-3, 1.e-12) << std::endl;
   cubacpp::Suave s;
   s.flags = 2;
-  std::cout << s.integrate(sinxx, 1.e-3, 1.e-12) << std::endl; 
+  std::cout << s.integrate(sinxx, 1.e-3, 1.e-12) << std::endl;
   cubacpp::Cuhre c;
   c.key = 7;
   std::cout << c.integrate(hard, 1.e-3, 1.e-12) << std::endl;

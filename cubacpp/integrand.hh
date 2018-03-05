@@ -18,6 +18,19 @@ namespace cubacpp::detail {
     return res;
   }
 
+  template <std::size_t N>
+  std::array<double, N>
+  to_array(std::array<double, N> const& x)
+  {
+    return x;
+  }
+
+  std::array<double, 1>
+  to_array(double x)
+  {
+    return {x};
+  }
+
   template <class F>
   int
   integrand(int const* ndim,
@@ -30,7 +43,11 @@ namespace cubacpp::detail {
     if (*ndim != N)
       return -999;
     F const fcn = *reinterpret_cast<F const*>(obj);
-    *f = std::apply(fcn, to_array<N>(x));
+    auto res = to_array(std::apply(fcn, to_array<N>(x)));
+    for (auto& val : res) {
+      *f = val;
+      ++f;
+    }
     return 0;
   }
 }
