@@ -1,6 +1,9 @@
 #include "cubacpp/integrand.hh"
-
 #include <cassert>
+
+#define CATCH_CONFIG_MAIN
+#include "catch.hpp"
+
 
 // Test scalar integrand of one dimension.
 void
