@@ -34,7 +34,7 @@ test_2d()
 void
 test_v1d()
 {
-  auto f = [](double x) { return std::array<double, 2>{-x, x}; };
+  auto f = [](double x) { return std::array<double, 2>{{-x, x}}; };
   auto igrand = cubacpp::detail::integrand<decltype(f)>;
   double res[] = {0.0, 0.0};
   assert(sizeof(res) == 2 * sizeof(double));
@@ -51,7 +51,7 @@ void
 test_v3d()
 {
   auto f = [](double x, double y, double z) {
-    return std::array<double, 2>{x + y, x + z};
+    return std::array<double, 2>{{x + y, x + z}};
   };
   auto igrand = cubacpp::detail::integrand<decltype(f)>;
   double res[] = {0.0, 0.0};

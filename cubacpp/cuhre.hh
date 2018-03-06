@@ -10,7 +10,7 @@
 namespace cubacpp {
 
   template <class F>
-  integration_result
+  integration_results<detail::integrand_traits<F>::ncomp>
   CuhreIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
@@ -37,18 +37,22 @@ namespace cubacpp {
           key = 9;
       }
     }
-    if (key != 7 && key != 9 && key != 11 && key != 13)
-      return {0., 0., 0., 0, -2};
+    if (key != 7 && key != 9 && key != 11 && key != 13) {
+      integration_results<detail::integrand_traits<F>::ncomp> res{};
+      res.status = -2;
+      return res;
+    }
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
     int nregions = 0;
     long long neval = 0;
     int fail = 0;
-    double val = 0.0;
-    double err = 0.0;
-    double prob = 0.0;
+    using result_type = typename detail::integrand_traits<F>::result_type;
+    result_type val{};
+    result_type err{};
+    result_type prob{};
     llCuhre(detail::integrand_traits<F>::ndim,
-            1,
+            detail::integrand_traits<F>::ncomp,
             igrand,
             (void*)&f,
             nvec,
@@ -63,9 +67,9 @@ namespace cubacpp {
             &nregions,
             &neval,
             &fail,
-            &val,
-            &err,
-            &prob);
+            (double*)&val,
+            (double*)&err,
+            (double*)&prob);
     return {val, err, prob, neval, fail};
   }
 

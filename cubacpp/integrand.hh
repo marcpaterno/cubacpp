@@ -28,7 +28,8 @@ namespace cubacpp::detail {
   std::array<double, 1>
   to_array(double x)
   {
-    return {x};
+    // The doubled braces here are used to keep clang++ quiet.
+    return {{x}};
   }
 
   template <class F>
@@ -42,8 +43,8 @@ namespace cubacpp::detail {
     constexpr auto N = integrand_traits<F>::ndim;
     if (*ndim != N)
       return -999;
-    F const fcn = *reinterpret_cast<F const*>(obj);
-    auto res = to_array(std::apply(fcn, to_array<N>(x)));
+    F const* fcn = reinterpret_cast<F const*>(obj);
+    auto res = to_array(std::apply(*fcn, to_array<N>(x)));
     for (auto& val : res) {
       *f = val;
       ++f;

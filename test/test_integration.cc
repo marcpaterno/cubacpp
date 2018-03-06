@@ -29,6 +29,15 @@ freefun(double x, double y)
   return 3. * x * y * (x + y);
 };
 
+std::array<double, 3>
+vfun(double x, double y)
+{
+  double f1 = x + y;
+  double f2 = x * f1;
+  double f3 = y * f1;
+  return {{f1, f2, f3}};
+}
+
 // Here is an example main program that exercises our integration routines.
 int
 main()
@@ -121,4 +130,6 @@ main()
   std::cout << c.integrate(hard, 1.e-3, 1.e-12) << std::endl;
   c.key = 9;
   std::cout << c.integrate(hard, 1.e-3, 1.e-12) << std::endl;
+  std::cout << "Testing integration of vector-valued function\n";
+  std::cout << cubacpp::CuhreIntegrate(vfun, 1.e-3, 1.e-12) << std::endl;
 }
