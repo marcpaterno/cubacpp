@@ -36,7 +36,7 @@ namespace cubacpp::detail {
   int
   integrand(int const* ndim,
             double const x[],
-            int const* ncomp,
+            int const* /* ncomp */,
             double f[],
             void* obj)
   {

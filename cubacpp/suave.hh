@@ -17,7 +17,6 @@ namespace cubacpp {
                  int flags = 0,
                  long long mineval = 0,
                  long long maxeval = 50000,
-                 long long nstart = 1000,
                  long long nnew = 1000,
                  long long nmin = 2,
                  double flatness = 25)
@@ -59,7 +58,6 @@ namespace cubacpp {
     int flags = 0;
     long long int mineval = 0;
     long long int maxeval = 50000;
-    long long int nstart = 1000;
     long long int nnew = 1000;
     long long int nmin = 2;
     double flatness = 25.0;
@@ -74,7 +72,6 @@ namespace cubacpp {
                             flags,
                             mineval,
                             maxeval,
-                            nstart,
                             nnew,
                             nmin,
                             flatness);
