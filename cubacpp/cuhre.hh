@@ -80,7 +80,7 @@ namespace cubacpp {
     int key = -1;
 
     template <class F>
-    integration_result
+    integration_results<detail::integrand_traits<F>::ncomp>
     integrate(F const& f, double epsrel, double epsabs) const
     {
       return CuhreIntegrate(f, epsrel, epsabs, flags, mineval, maxeval, key);

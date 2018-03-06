@@ -131,5 +131,5 @@ main()
   c.key = 9;
   std::cout << c.integrate(hard, 1.e-3, 1.e-12) << std::endl;
   std::cout << "Testing integration of vector-valued function\n";
-  std::cout << cubacpp::CuhreIntegrate(vfun, 1.e-3, 1.e-12) << std::endl;
+  std::cout << c.integrate(vfun, 1.e-4, 1.e-12) << std::endl;
 }
