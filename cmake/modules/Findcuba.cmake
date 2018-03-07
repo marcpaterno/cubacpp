@@ -22,7 +22,7 @@ find_path(CUBA_DIR
 )
 
 find_library(CUBA_LIBRARIES
-    NAMES libcuba.a
+    NAMES cuba
     HINTS ${CUBA_DIR}/lib
 )
 
