@@ -66,8 +66,8 @@ test_v3d()
   assert(res[1] = 5.0);
 }
 
-int
-main()
-{
-  test_1d();
-};
+//int
+//main()
+//{
+//  test_1d();
+//};
