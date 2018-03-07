@@ -38,6 +38,11 @@ vfun(double x, double y)
   return {{f1, f2, f3}};
 }
 
+double
+  f6(double u, double v, double w, double x, double y, double z) {
+    return 44*(std::sin(u*v)/u)*  x * y * std::pow(w,y) * std::sin(z*z);
+  }
+
 // Here is an example main program that exercises our integration routines.
 int
 main()
@@ -132,4 +137,13 @@ main()
   std::cout << c.integrate(hard, 1.e-3, 1.e-12) << std::endl;
   std::cout << "Testing integration of vector-valued function\n";
   std::cout << c.integrate(vfun, 1.e-4, 1.e-12) << std::endl;
+  std::cout << "---------------------------------------\n";
+  
+  std::cout << "cuhre: " << c.integrate(f6, 1.e-4, 1.e-12) << std::endl;
+  v.flags=0;
+  v.maxeval = 5*1000*1000;
+  s.flags=0;
+  s.maxeval = 5*1000*1000;
+  std::cout << "vegas: " << v.integrate(f6, 1.e-4, 1.e-12) << std::endl;
+  std::cout << "suave: " << s.integrate(f6, 1.e-4, 1.e-12) << std::endl;
 }
