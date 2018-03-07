@@ -1,2 +1,10 @@
 build
-
+.ninja_deps
+.ninja_log
+CMakeCache.txt
+CMakeFiles/
+CTestTestfile.cmake
+Testing/
+build.ninja
+cmake_install.cmake
+rules.ninja
