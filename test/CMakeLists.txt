@@ -1,4 +1,3 @@
-# Create the demo executable.
 add_executable(test_integration test_integration.cc)
 target_include_directories(test_integration
                            PRIVATE
