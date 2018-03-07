@@ -23,12 +23,12 @@ find_path(CUBA_DIR
 
 find_library(CUBA_LIBRARIES
     NAMES cuba
-    HINTS ${CUBA_DIR}
+    HINTS ${CUBA_DIR}/lib
 )
 
 find_path(CUBA_INCLUDE_DIR
     NAMES cuba.h
-    HINTS ${CUBA_DIR}
+    HINTS ${CUBA_DIR}/include
 )
 
 include(FindPackageHandleStandardArgs)
