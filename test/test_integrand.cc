@@ -52,4 +52,3 @@ TEST_CASE("2D vector 2D integrand can be called", "[integrand]") {
   REQUIRE(res[0] == 3.0);
   REQUIRE(res[1] == 5.0);
 }
-
