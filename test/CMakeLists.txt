@@ -13,11 +13,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Create the demo executable.
 add_executable(test_integration test_integration.cc)
-target_include_directories(test_integration PRIVATE ../ $ENV{HOME}/include)
-target_link_libraries(test_integration PRIVATE $ENV{HOME}/lib/libcuba.so)
+target_include_directories(test_integration PRIVATE ${CMAKE_SOURCE_DIR}
+    ${CUBA_INCLUDE_DIR})
+target_link_libraries(test_integration PRIVATE ${CUBA_LIBRARIES})
 
 # Tests follow
 add_executable(test_integrand test_integrand.cc)
-target_include_directories(test_integrand PRIVATE ../)
+target_include_directories(test_integrand PRIVATE ${CMAKE_SOURCE_DIR})
 add_test(test_integrand test_integrand)
 
