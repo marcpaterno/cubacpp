@@ -23,18 +23,26 @@ C compiler, compliant with the C89 standard.
 
 ### Building cubacpp
 
-There is nothing to build for `cubacpp` itself; the library is header-only. To
+There is nothing you need to build for `cubacpp` itself; the library is header-only. To
 use `cubacpp`, you will need a compiler that support C++17. GCC v7 meets the
 need, when run with the flag `-std=c++17`. Clang v5 meets the need, also when
-run with flag `-std=c++17`. I would be happy to receive reports of other 
+run with flag `-std=c++17`. Apple Clang as of version 9.2, when run with `-std=c++1z`,
+also meets the need. I would be happy to receive reports of other 
 compilers that also suffice.
 
 The `test` directory contains an example showing how to use the integration
-functions provided by `cubacpp`. It also contains a GNUmakefile that can be
-used to build the example. You may need to modify the variable definitions
-at the top of the file to reflect the compiler you have installed, and the
-location in which you have installed CUBA.
+functions provided by `cubacpp`. It also contains a CMakeLists.txt file to
+be used by CMake, to create a build. You may need to direct CMake to the
+compiler you wish to use. Most likely, you will also have to direct CMake
+to the location of your CUBA installation.
+For example, on a machine with GCC 7.x installed
+as `g++-7` (which can be obtained through Homebrew on macOS), and with
+CUBA installed under $HOME, the following command would create a `Makefile`
+to build the testing programs.
 
+```bash
+$ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7)
+```
 ## Using cubacpp
 
 The user interface of `cubacpp` consists of a few function templates,
@@ -54,10 +62,13 @@ integrand can be supplied as any C++ callable object:
 
 In each case, the supplied callable object must be callable with zero or more
 arguments of type `double`; thus the function arguments must either be `double`,
-or some other numeric type.
+or some other numeric type convertible to `double`. CUBA can calculate vector-valued
+integrals; to take advantage of this facility, the callable object is allowed to
+return either (one) `double`, or an `std::array<double, N>`, for any positive integral
+value of `N`.
 
-
-function calls.
+*NOTE*: As of version 0.0.7, only the CUHRE integration routine has been updated
+to handle vector-valued functions.
 
 ### Using the function templates
 
@@ -81,7 +92,9 @@ of the CUBA documentation.
     a function of fewer arguments will produce a compilation
     failure in `cubacpp`, rather then the runtime error of
     CUBA.
-2. `int ncomp`: The value is set to 1 by `cubacpp`.
+2. `int ncomp`: The value is determined automatically from the
+   number of `double` values returned by a call to the user-supplied
+   integrand. 
 3. `integrand`: This function is automatically generated based
    on the user-supplied integrand, supplied as any callable C++
    object (e.g. a free function, an instance of a class with
