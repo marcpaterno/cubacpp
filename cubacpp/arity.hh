@@ -40,8 +40,7 @@ namespace cubacpp::util {
   }
 
   template <typename F>
-  constexpr int
-  arity(F)
+  constexpr int arity(F)
   {
     return nargs_with_type<F, double>();
   }

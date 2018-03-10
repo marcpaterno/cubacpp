@@ -8,3 +8,5 @@ Testing/
 build.ninja
 cmake_install.cmake
 rules.ninja
+.idea/
+Makefile

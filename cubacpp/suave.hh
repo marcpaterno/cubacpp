@@ -10,7 +10,7 @@
 namespace cubacpp {
 
   template <class F>
-  integration_result
+  integration_results<detail::integrand_traits<F>::ncomp>
   SuaveIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
@@ -26,11 +26,12 @@ namespace cubacpp {
     int nregions = 0;
     long long neval = 0;
     int fail = 0;
-    double val = 0.0;
-    double err = 0.0;
-    double prob = 0.0;
+    using result_type = typename detail::integrand_traits<F>::result_type;
+    result_type val{};
+    result_type err{};
+    result_type prob{};
     llSuave(detail::integrand_traits<F>::ndim,
-            1,
+            detail::integrand_traits<F>::ncomp,
             igrand,
             (void*)&f,
             nvec,
@@ -48,9 +49,9 @@ namespace cubacpp {
             &nregions,
             &neval,
             &fail,
-            &val,
-            &err,
-            &prob);
+            (double*)&val,
+            (double*)&err,
+            (double*)&prob);
     return {val, err, prob, neval, fail};
   }
 
@@ -63,18 +64,11 @@ namespace cubacpp {
     double flatness = 25.0;
 
     template <class F>
-    integration_result
+    integration_results<detail::integrand_traits<F>::ncomp>
     integrate(F const& f, double epsrel, double epsabs) const
     {
-      return SuaveIntegrate(f,
-                            epsrel,
-                            epsabs,
-                            flags,
-                            mineval,
-                            maxeval,
-                            nnew,
-                            nmin,
-                            flatness);
+      return SuaveIntegrate(
+        f, epsrel, epsabs, flags, mineval, maxeval, nnew, nmin, flatness);
     }
   };
 }

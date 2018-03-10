@@ -1,10 +1,10 @@
 #include "cubacpp/integrand.hh"
-#include <cassert>
 
 #define CATCH_CONFIG_MAIN
 #include "catch.hpp"
 
-TEST_CASE("Scalar 1D integrand can be called", "[integrand]") {
+TEST_CASE("Scalar 1D integrand can be called", "[integrand]")
+{
   auto f1 = [](double x) { return 2. * x; };
   auto i1 = cubacpp::detail::integrand<decltype(f1)>;
   double res = 0.0;
@@ -15,7 +15,8 @@ TEST_CASE("Scalar 1D integrand can be called", "[integrand]") {
   REQUIRE(res == 7.0);
 }
 
-TEST_CASE("Scalar 2D integrand can be called", "[integrand]") {
+TEST_CASE("Scalar 2D integrand can be called", "[integrand]")
+{
   auto f2 = [](double x, double y) { return x + y; };
   auto i2 = cubacpp::detail::integrand<decltype(f2)>;
   double res = 0.0;
@@ -26,7 +27,8 @@ TEST_CASE("Scalar 2D integrand can be called", "[integrand]") {
   REQUIRE(res == -1.0);
 }
 
-TEST_CASE("2D vector 1D integrand can be called", "[integrand]") {
+TEST_CASE("2D vector 1D integrand can be called", "[integrand]")
+{
   auto f = [](double x) { return std::array<double, 2>{{-x, x}}; };
   auto igrand = cubacpp::detail::integrand<decltype(f)>;
   double res[] = {0.0, 0.0};
@@ -39,7 +41,8 @@ TEST_CASE("2D vector 1D integrand can be called", "[integrand]") {
   REQUIRE(res[1] == 5.0);
 }
 
-TEST_CASE("2D vector 2D integrand can be called", "[integrand]") {
+TEST_CASE("2D vector 2D integrand can be called", "[integrand]")
+{
   auto f = [](double x, double y, double z) {
     return std::array<double, 2>{{x + y, y + z}};
   };
