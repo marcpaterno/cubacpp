@@ -11,7 +11,7 @@
 // types that can be converted to doubles).
 
 double constexpr pi = 0x1.921fb54442d18p+1;
-double sf6integral = 4.1419878414813331869;
+double sf6integral = 4.14199; // From Mathematica 11.2 NIntegrate to 6 figures.
 double constexpr epsrel = 1.e-3;
 double constexpr epsabs = 1.e-12;
 
@@ -90,7 +90,7 @@ TEST_CASE("cuhre works", "[integration][cuhre]")
   }
   SECTION("sf6") {
     auto res = alg.integrate(sf6, epsrel, epsabs);
-    CHECK(res.value == Approx(sf6integral).epsilon(epsabs));
+    CHECK(res.value == Approx(sf6integral).epsilon(epsrel));
     CHECK(res.error <= epsrel);
     CHECK(res.status == 0);
   }
@@ -133,7 +133,7 @@ TEST_CASE("vegas works", "[integration][vegas]")
   SECTION("sf6") {
     alg.maxeval = 100*1000;    
     auto res = alg.integrate(sf6, epsrel, epsabs);
-    CHECK(res.value == Approx(sf6integral).epsilon(epsabs));
+    CHECK(res.value == Approx(sf6integral).epsilon(epsrel));
     CHECK(res.error <= epsrel);
     CHECK(res.status == 0);
   }
@@ -176,7 +176,7 @@ TEST_CASE("suave works", "[integration][suave]")
   SECTION("sf6") {
     alg.maxeval = 100*1000;    
     auto res = alg.integrate(sf6, epsrel, epsabs);
-    CHECK(res.value == Approx(sf6integral).epsilon(epsabs));
+    CHECK(res.value == Approx(sf6integral).epsilon(epsrel));
     CHECK(res.error <= epsrel);
     CHECK(res.status == 0);
   }
