@@ -67,9 +67,6 @@ integrals; to take advantage of this facility, the callable object is allowed to
 return either (one) `double`, or an `std::array<double, N>`, for any positive integral
 value of `N`.
 
-*NOTE*: As of version 0.0.7, only the CUHRE integration routine has been updated
-to handle vector-valued functions.
-
 ### Using the function templates
 
 The detailed description of the CUBA integration routines are available
