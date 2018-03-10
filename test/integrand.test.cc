@@ -1,7 +1,5 @@
 #include "cubacpp/integrand.hh"
-
-#define CATCH_CONFIG_MAIN
-#include "catch.hpp"
+#include "catch2/catch.hpp"
 
 TEST_CASE("Scalar 1D integrand can be called", "[integrand]")
 {

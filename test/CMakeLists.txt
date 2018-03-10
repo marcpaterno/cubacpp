@@ -1,12 +1,26 @@
-add_executable(test_integration test_integration.cc)
-target_include_directories(test_integration
-                           PRIVATE
-                           ${CMAKE_SOURCE_DIR}
-                           ${CUBA_INCLUDE_DIR})
-target_link_libraries(test_integration PRIVATE ${CUBA_LIBRARIES})
+set(UNIT_TEST_LIST
+    integration
+    integrand)
 
-# Tests follow
-add_executable(test_integrand test_integrand.cc)
-target_include_directories(test_integrand PRIVATE ${CMAKE_SOURCE_DIR})
-add_test(test_integrand test_integrand)
+foreach(NAME IN LISTS UNIT_TEST_LIST)
+  list(APPEND UNIT_TEST_SOURCE_LIST
+    ${NAME}.test.cc)
+endforeach()
 
+set(TARGET_NAME tests)
+
+add_executable(${TARGET_NAME}
+  main.cc
+  ${UNIT_TEST_SOURCE_LIST})
+
+target_link_libraries(${TARGET_NAME}
+  PRIVATE ${CUBA_LIBRARIES})
+
+target_include_directories(${TARGET_NAME}
+                          PRIVATE
+                          ${CMAKE_SOURCE_DIR}
+                          ${CMAKE_SOURCE_DIR}/externals
+                          ${CUBA_INCLUDE_DIR})
+
+add_test(NAME ${TARGET_NAME}
+         COMMAND ${TARGET_NAME} -r console)
