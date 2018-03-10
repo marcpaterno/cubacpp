@@ -7,10 +7,12 @@
 // have std::__invokable, that does the job. So we hack this...
 
 #ifdef __clang__
+#if (__clang_major__ < 6)
 namespace std {
   template <class F, class... ARGS>
   using is_invocable = __invokable<F, ARGS...>;
 }
+#endif
 #endif
 
 namespace cubacpp::util {
