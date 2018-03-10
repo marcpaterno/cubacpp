@@ -1,5 +1,5 @@
-#include "cubacpp/integrand.hh"
 #include "catch2/catch.hpp"
+#include "cubacpp/integrand.hh"
 
 TEST_CASE("Scalar 1D integrand can be called", "[integrand]")
 {

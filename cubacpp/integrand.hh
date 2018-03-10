@@ -25,8 +25,7 @@ namespace cubacpp::detail {
     return x;
   }
 
-  inline
-  std::array<double, 1>
+  inline std::array<double, 1>
   to_array(double x)
   {
     // The doubled braces here are used to keep clang++ quiet.
