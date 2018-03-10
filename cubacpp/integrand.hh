@@ -25,6 +25,7 @@ namespace cubacpp::detail {
     return x;
   }
 
+  inline
   std::array<double, 1>
   to_array(double x)
   {
