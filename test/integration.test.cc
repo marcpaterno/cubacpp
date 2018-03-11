@@ -55,7 +55,7 @@ v3f2(double x, double y)
   double f3 = y * f1;
   return {{f1, f2, f3}};
 }
-std::array<double, 3> constexpr v3f2res{1, 7. / 12., 7. / 12.};
+std::array<double, 3> constexpr v3f2res{{1, 7. / 12., 7. / 12.}};
 
 // sf6 is an example vector-valued function of 6 arguments.
 inline double

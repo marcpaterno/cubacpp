@@ -7,7 +7,7 @@
 // have std::__invokable, that does the job. So we hack this...
 
 #ifdef __clang__
-#if (__clang_major__ < 6)
+#if (__clang_major__ < 6) || (__apple_build_version__)
 namespace std {
   template <class F, class... ARGS>
   using is_invocable = __invokable<F, ARGS...>;
