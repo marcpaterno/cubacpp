@@ -150,7 +150,10 @@ of the CUBA documentation.
 
 #### Suave-specific arguments
 
-1. `int* nregions`: The returned value is not available through the `cubacpp`
+1. `int* nregions`: The value return by CUBA in this output argument
+   is return in the `integration_result` struct returned
+   by the all the `cubacpp` integration functions, in the 
+   data member `nregions`. 
    interface.
 2. `long long int nnew`: The value supplied by the user is passed
    to Suave. A default of 1000 is supplied by `cubacpp`.
@@ -161,8 +164,11 @@ of the CUBA documentation.
 
 #### Cuhre-specific arguments
 
-1. `int* nregions`: The returned value is not available through the
-   `cubacpp` interface.
+1. `int* nregions`: The value return by CUBA in this output argument
+   is return in the `integration_result` struct returned
+   by the all the `cubacpp` integration functions, in the 
+   data member `nregions`. 
+   interface.
 2. `int key`: The value supplied by the user is passed to Cuhre.
    A default value of -1 is supplied by `cubacpp`. If -1 is passed,
    `cubacpp` sets the degree of the rule to the maximum allowed,
