@@ -23,7 +23,7 @@ class Gamma_T_Integrand {
 private:
   double fcen_;
   double msci_;
-  
+
   MOR mor;
   LO_LC lo_lc;
   LC_LT lc_lt;
@@ -36,7 +36,6 @@ private:
   HMF hmf;
   DEL_SIG_CEN del_sig_cen;
   DEL_SIG_MIS del_sig_mis;
-
 
 public:
   // A Gamma_T_Integrand object is constructed by passing in the bunch of
@@ -88,16 +87,20 @@ public:
     // relying upon the optimizer to do a perfect job of this for us. This
     // seems to be the intent of the commented-out code below.
     using std::exp;
-    double const gamma_t_cen =
-      msci_ * hmf(m, zt) * zo_zt(zo, zt, lo) *
-      (fcen_ * exp(A * T_cen(R, m)) * del_sig_cen(r, m) * A_cen(A, lc, m, zt) *
-       lc_lt(lc, lt) * mor(lt, m, zt));
+    auto const hmf_v = hmf(m, zt);
+    auto const zo_zt_v = zo_zt(zo, zt, lo);
+    auto lc_lt_v = lc_lt(lc, lt);
+    auto mor_v = mor(lt, m, zt);
 
-    double gamma_t_mis =
-      msci_ * hmf(m, zt) * zo_zt(zo, zt, lo) *
-      ((1.0 - fcen_) * exp(A * T_mis(r, m, R)) * del_sig_mis(r, m, R) *
-       A_mis(A, lc, m, zt, R) * lo_lc(lo, lc, R) * lc_lt(lc, lt) *
-       mor(lt, m, zt) * roffset(R));
+    double const gamma_t_cen =
+      msci_ * hmf_v * zo_zt_v *
+      (fcen_ * exp(A * T_cen(R, m)) * del_sig_cen(r, m) * A_cen(A, lc, m, zt) *
+       lc_lt_v * mor_v);
+
+    double gamma_t_mis = msci_ * hmf_v * zo_zt_v *
+                         ((1.0 - fcen_) * exp(A * T_mis(r, m, R)) *
+                          del_sig_mis(r, m, R) * A_mis(A, lc, m, zt, R) *
+                          lo_lc(lo, lc, R) * lc_lt_v * mor_v * roffset(R));
 
     // If PDFs are computed beforehand:
     // double gamma_t_cen = hmf * pr_zo_zt * msci * (

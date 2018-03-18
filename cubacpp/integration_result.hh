@@ -14,6 +14,7 @@ namespace cubacpp {
     std::array<double, N> error;
     std::array<double, N> prob;
     long long neval;
+    int nregions;
     int status;
 
     bool
@@ -29,6 +30,7 @@ namespace cubacpp {
     double error;    // the estimated uncertainty of the integral
     double prob;     // the chisquared probability; see CUBA docs
     long long neval; // the number of integrand evalutions used
+    int nregions;    // the number of regions used for evaluation, -1 for VEGAS
     int status;      // 0 indicates convergence, anything else failure
 
     bool
@@ -48,7 +50,7 @@ namespace cubacpp {
       os << "Value: " << r.value[i] << " +/- " << r.error[i]
          << " prob: " << r.prob[i] << '\n';
     }
-    os << " neval: " << r.neval << " status: " << r.status;
+    os << " neval: " << r.neval << " nregions: " << r.nregions << " status: " << r.status;
     return os;
   }
 
@@ -56,7 +58,7 @@ namespace cubacpp {
   operator<<(std::ostream& os, integration_result const& r)
   {
     os << "Value: " << r.value << " +/- " << r.error << " prob: " << r.prob
-       << " neval: " << r.neval << " status: " << r.status;
+       << " neval: " << r.neval << " nregions: " << r.nregions << " status: " << r.status;
     return os;
   }
 }

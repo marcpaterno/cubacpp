@@ -70,7 +70,7 @@ namespace cubacpp {
             (double*)&val,
             (double*)&err,
             (double*)&prob);
-    return {val, err, prob, neval, fail};
+    return {val, err, prob, neval, nregions, fail};
   }
 
   struct Cuhre {
