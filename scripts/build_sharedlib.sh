@@ -14,7 +14,7 @@ die()
 CUBA_VERSION=4.2
 CUBA_TARBALL=Cuba-${CUBA_VERSION}
 
-INSTALL_DIR=$HOME
+INSTALL_DIR=${INSTALL_DIR:-$HOME}
 export CFLAGS="-O3 -ffast-math -fomit-frame-pointer -march=native -fPIC"
 CC=gcc
 
