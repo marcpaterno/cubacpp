@@ -1,5 +1,6 @@
 #include "cubacpp/cubacpp.hh"
 #include "examples/gamma_t.hh"
+#include <chrono>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -106,6 +107,17 @@ struct DEL_SIG_MIS_t {
   }
 };
 
+template <class ALG, class F>
+void
+  time_integration(ALG alg, F f, double epsrel, double epsabs, char const* algname)
+{
+  auto start = std::chrono::high_resolution_clock::now();
+  auto res = alg.integrate(f, epsrel, epsabs);
+  auto stop = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff = stop - start;
+  std::cout << algname << ": " << res << " (" << diff.count() << "s)\n";
+}
+
 int
 main(int argc, char* argv[])
 {
@@ -146,11 +158,13 @@ main(int argc, char* argv[])
   double const epsabs = 1.0e-12;
   cubacpp::Cuhre c;
   c.maxeval = maxeval; 
-  std::cout << "Cuhre: " << c.integrate(gti, epsrel, epsabs) << std::endl;
+  time_integration(c, gti, epsrel, epsabs, "cuhre");
+
   cubacpp::Vegas v;
   v.maxeval = maxeval;
-  std::cout << "Vegas: " << v.integrate(gti, epsrel, epsabs) << std::endl;
+  time_integration(v, gti, epsrel, epsabs, "vegas");
+
   cubacpp::Suave s;
   s.maxeval = maxeval;
-  std::cout << "Suave: " << s.integrate(gti, epsrel, epsabs) << std::endl;
+  time_integration(s, gti, epsrel, epsabs, "suave");
 };
