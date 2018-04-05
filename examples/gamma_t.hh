@@ -88,7 +88,7 @@ public:
     // seems to be the intent of the commented-out code below.
     using std::exp;
     auto const hmf_v = hmf(m, zt);
-    auto const zo_zt_v = zo_zt(zo, zt, lo);
+    auto const zo_zt_v = zo_zt(zo, zt);
     auto lc_lt_v = lc_lt(lc, lt);
     auto mor_v = mor(lt, m, zt);
 
