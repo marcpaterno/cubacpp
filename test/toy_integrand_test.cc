@@ -1,5 +1,5 @@
 #include "cubacpp/cubacpp.hh"
-#include "examples/gamma_t.hh"
+#include "examples/toy_integrand.hh"
 #include <chrono>
 #include <iostream>
 #include <string>
@@ -109,7 +109,11 @@ struct DEL_SIG_MIS_t {
 
 template <class ALG, class F>
 void
-  time_integration(ALG alg, F f, double epsrel, double epsabs, char const* algname)
+time_integration(ALG alg,
+                 F f,
+                 double epsrel,
+                 double epsabs,
+                 char const* algname)
 {
   auto start = std::chrono::high_resolution_clock::now();
   auto res = alg.integrate(f, epsrel, epsabs);
@@ -121,10 +125,11 @@ void
 int
 main(int argc, char* argv[])
 {
-  std::vector<std::string> args { argv+1, argv+argc };
+  std::vector<std::string> args{argv + 1, argv + argc};
   if (args.size() != 1) {
-	std::cerr << "Please specify an integer maxeval\n";
-}
+    std::cerr << "Please specify an integer maxeval\n";
+    return 1;
+  }
   long long maxeval = std::stoll(args[0]);
   MOR_t mor;
   LO_LC_t lo_lc;
@@ -152,13 +157,14 @@ main(int argc, char* argv[])
                                     hmf,
                                     dsc,
                                     dsm);
-  // Call the integrand once, printing out the value.
-  std::cout << gti(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9) << std::endl;
-  double const epsrel = 1.0e-4;
+                                    double const epsrel = 1.0e-4;
   double const epsabs = 1.0e-12;
   cubacpp::Cuhre c;
-  c.maxeval = maxeval; 
-  time_integration(c, gti, epsrel, epsabs, "cuhre");
+  c.maxeval = maxeval;
+  c.key = 9;
+  time_integration(c, gti, epsrel, epsabs, "cuhre, key=9");
+  c.key = 7;
+  time_integration(c, gti, epsrel, epsabs, "cuhre, key=7");
 
   cubacpp::Vegas v;
   v.maxeval = maxeval;
@@ -166,5 +172,6 @@ main(int argc, char* argv[])
 
   cubacpp::Suave s;
   s.maxeval = maxeval;
+  s.nmin = 100;
   time_integration(s, gti, epsrel, epsabs, "suave");
 };
