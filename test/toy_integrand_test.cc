@@ -119,7 +119,7 @@ time_integration(ALG alg,
   auto res = alg.integrate(f, epsrel, epsabs);
   auto stop = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double> diff = stop - start;
-  std::cout << algname << ": " << res << " (" << diff.count() << "s)\n";
+  std::cout << algname << '\n' << res << " (" << diff.count() << "s)\n";
 }
 
 int

@@ -46,19 +46,20 @@ namespace cubacpp {
   std::ostream&
   operator<<(std::ostream& os, integration_results<N> const& r)
   {
+    os << "neval: " << r.neval << " nregions: " << r.nregions << " status: " << r.status << '\n';
     for (std::size_t i = 0; i != N; ++i) {
       os << "Value: " << r.value[i] << " +/- " << r.error[i]
          << " prob: " << r.prob[i] << '\n';
     }
-    os << " neval: " << r.neval << " nregions: " << r.nregions << " status: " << r.status;
     return os;
   }
 
   std::ostream&
   operator<<(std::ostream& os, integration_result const& r)
   {
-    os << "Value: " << r.value << " +/- " << r.error << " prob: " << r.prob
-       << " neval: " << r.neval << " nregions: " << r.nregions << " status: " << r.status;
+    os << "neval: " << r.neval << " nregions: " << r.nregions << " status: " << r.status << '\n'
+       << "Value: " << r.value << " +/- " << r.error << " prob: " << r.prob;
+
     return os;
   }
 }
