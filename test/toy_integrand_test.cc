@@ -39,9 +39,9 @@ struct LC_LT_t {
 
 struct ZO_ZT_t {
   double
-  operator()(double x, double y, double z) const
+  operator()(double x, double y) const
   {
-    return (x + y) * z;
+    return (x + y);
   }
 };
 
