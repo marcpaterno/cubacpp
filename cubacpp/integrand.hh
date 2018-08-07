@@ -4,7 +4,9 @@
 #include "cubacpp/integrand_traits.hh"
 #include <array>
 #include <cstddef>
+#include <stdexcept>
 #include <tuple> // for std::apply
+#include <vector>
 
 namespace cubacpp::detail {
 
@@ -18,37 +20,36 @@ namespace cubacpp::detail {
     return res;
   }
 
-  template <std::size_t N>
-  std::array<double, N>
-  to_array(std::array<double, N> const& x)
-  {
-    return x;
-  }
-
-  inline std::array<double, 1>
-  to_array(double x)
-  {
-    // The doubled braces here are used to keep clang++ quiet.
-    return {{x}};
-  }
-
   template <class F>
   int
   integrand(int const* ndim,
             double const x[],
-            int const* /* ncomp */,
+            int const* ncomp,
             double f[],
             void* obj)
   {
+    // N is the number of arguments the function F expects.
     constexpr auto N = integrand_traits<F>::ndim;
     if (*ndim != N)
       return -999;
-    F const* fcn = reinterpret_cast<F const*>(obj);
-    auto res = to_array(std::apply(*fcn, to_array<N>(x)));
-    for (auto& val : res) {
-      *f = val;
-      ++f;
-    }
+    F const* const fcn = reinterpret_cast<F const*>(obj);
+
+    // The type of 'res' will be:
+    //    std::array<double, n> or
+    //    std::vector<double> or
+    //    double
+    auto const res = std::apply(*fcn, to_array<N>(x));
+
+    if constexpr (std::is_same_v<decltype(res), double const>) {
+      *f = res;
+    } else {
+      if (static_cast<std::size_t>(*ncomp) != res.size())
+        return -999;
+      for (auto const val : res) {
+        *f = val;
+        ++f;
+      }
+    };
     return 0;
   }
 }

@@ -39,7 +39,7 @@ TEST_CASE("2D vector 1D integrand can be called", "[integrand]")
   REQUIRE(res[1] == 5.0);
 }
 
-TEST_CASE("2D vector 2D integrand can be called", "[integrand]")
+TEST_CASE("2D vector 3D integrand can be called", "[integrand]")
 {
   auto f = [](double x, double y, double z) {
     return std::array<double, 2>{{x + y, y + z}};
@@ -52,4 +52,18 @@ TEST_CASE("2D vector 2D integrand can be called", "[integrand]")
   igrand(&ndim, x, &ncomp, res, &f);
   REQUIRE(res[0] == 3.0);
   REQUIRE(res[1] == 5.0);
+}
+
+TEST_CASE("2D vector 2D integrand returning std::vector can be called",
+          "[integrand]")
+{
+  auto f = [](double x, double y) { return std::vector{{x + y, x - y}}; };
+  auto igrand = cubacpp::detail::integrand<decltype(f)>;
+  double res[] = {0., 0.};
+  double const x[] = {3., 2.};
+  int const ndim = sizeof(x) / sizeof(double);
+  int const ncomp = 2;
+  igrand(&ndim, x, &ncomp, res, &f);
+  REQUIRE(res[0] == 5.0);
+  REQUIRE(res[1] == 1.0);
 }

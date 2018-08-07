@@ -157,7 +157,7 @@ main(int argc, char* argv[])
                                     hmf,
                                     dsc,
                                     dsm);
-                                    double const epsrel = 1.0e-4;
+  double const epsrel = 1.0e-4;
   double const epsabs = 1.0e-12;
   cubacpp::Cuhre c;
   c.maxeval = maxeval;

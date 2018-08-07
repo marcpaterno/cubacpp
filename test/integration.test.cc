@@ -4,6 +4,7 @@
 #include <cmath>
 #include <iostream>
 #include <tuple>
+#include <vector>
 
 // MyFunc is an example of a user-defined function to be integrated. It to be
 // written as either a class or a struct. It must have const member function
@@ -57,6 +58,16 @@ v3f2(double x, double y)
 }
 std::array<double, 3> constexpr v3f2res{{1, 7. / 12., 7. / 12.}};
 
+class MyVFunc {
+public:
+  std::vector<double>
+  operator()(double x, double y) const
+  {
+    auto val = v3f2(x, y);
+    return {val.cbegin(), val.cend()};
+  }
+};
+
 // sf6 is an example vector-valued function of 6 arguments.
 inline double
 sf6(double u, double v, double w, double x, double y, double z)
@@ -71,6 +82,24 @@ double
 fracerr(double actual, double expected)
 {
   return std::abs((actual - expected) / expected);
+}
+
+TEST_CASE("vcuhre works", "[integration][cuhre]")
+{
+  cubacpp::Cuhre_v alg;
+
+  SECTION("myvfunc")
+  {
+    MyVFunc ff;
+    auto res = alg.integrate(ff, epsrel, epsabs);
+    CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
+    CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
+    CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
+    for (std::size_t i = 0; i != 3; ++i) {
+      CHECK(fracerr(res.value[i], v3f2res[i]) < epsrel);
+    }
+    CHECK(res.status == 0);
+  }
 }
 
 TEST_CASE("cuhre works", "[integration][cuhre]")
