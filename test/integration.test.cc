@@ -1,6 +1,7 @@
 #include "catch2/catch.hpp"
 #include "cubacpp/cubacpp.hh"
 #include "cubacpp/common_results.hh"
+#include "cubacpp/gsl.hh"
 
 #include <array>
 #include <cmath>
@@ -147,7 +148,7 @@ TEST_CASE("vegas works", "[integration][vegas]")
   SECTION("sf1")
   {
     auto res = alg.integrate(sf1, epsrel, epsabs);
-    CHECK(res.value == Approx(0.5).epsilon(epsrel));
+    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf1res) < epsrel);
     CHECK(res.status == 0);
   }
@@ -155,7 +156,7 @@ TEST_CASE("vegas works", "[integration][vegas]")
   {
     alg.maxeval = 50 * 1000;
     auto res = alg.integrate(sf2, epsrel, epsabs);
-    CHECK(res.value == Approx(1.0).epsilon(epsrel));
+    CHECK(res.value == Approx(sf2res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf2res) < epsrel);
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
@@ -197,7 +198,7 @@ TEST_CASE("suave works", "[integration][suave]")
   SECTION("sf1")
   {
     auto res = alg.integrate(sf1, epsrel, epsabs);
-    CHECK(res.value == Approx(0.5).epsilon(epsrel));
+    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf1res) < epsrel);
     CHECK(res.status == 0);
   }
@@ -205,7 +206,7 @@ TEST_CASE("suave works", "[integration][suave]")
   {
     alg.maxeval = 50 * 1000;
     auto res = alg.integrate(sf2, epsrel, epsabs);
-    CHECK(res.value == Approx(1.0).epsilon(epsrel));
+    CHECK(res.value == Approx(sf2res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf2res) < epsrel);
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
@@ -237,6 +238,18 @@ TEST_CASE("suave works", "[integration][suave]")
     auto res = alg.integrate(sf6, epsrel, epsabs);
     CHECK(res.value == Approx(sf6res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf6res) < epsrel);
+    CHECK(res.status == 0);
+  }
+}
+
+TEST_CASE("qag works", "[integration][qag]")
+{
+  cubacpp::QAG qag(0.0, 1.0);
+  SECTION("sf1")
+  {
+    auto res = qag.integrate(sf1, epsrel, epsabs);
+    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
+    CHECK(fracerr(res.value, sf1res) < epsrel);
     CHECK(res.status == 0);
   }
 }

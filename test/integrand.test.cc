@@ -1,5 +1,6 @@
 #include "catch2/catch.hpp"
 #include "cubacpp/integrand.hh"
+#include "cubacpp/gsl.hh"
 
 TEST_CASE("Scalar 1D integrand can be called", "[integrand]")
 {
@@ -66,4 +67,13 @@ TEST_CASE("2D vector 2D integrand returning std::vector can be called",
   igrand(&ndim, x, &ncomp, res, &f);
   REQUIRE(res[0] == 5.0);
   REQUIRE(res[1] == 1.0);
+}
+
+TEST_CASE("Test gsl_function wrapper",
+          "[integrand]")
+{
+    auto f = [](double a) { return a*a + a; };
+    auto igrand = cubacpp::detail::make_gsl_integrand(&f);
+    REQUIRE(igrand.function(0.0, igrand.params) == 0.0);
+    REQUIRE(igrand.function(1.0, igrand.params) == 2.0);
 }

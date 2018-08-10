@@ -8,7 +8,7 @@ target_include_directories(integrand_test
 add_test(integrand_test integrand_test)
 
 add_executable(integration_test main.cc integration.test.cc)
-target_link_libraries(integration_test PRIVATE ${CUBA_LIBRARIES})
+target_link_libraries(integration_test PRIVATE ${CUBA_LIBRARIES} ${GSL_LIBRARIES})
 target_include_directories(integration_test
                            PRIVATE
                            ${CMAKE_SOURCE_DIR}
