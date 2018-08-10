@@ -1,10 +1,10 @@
 #include "catch2/catch.hpp"
 #include "cubacpp/cubacpp.hh"
+#include "cubacpp/common_results.hh"
+
 #include <array>
 #include <cmath>
 #include <iostream>
-#include <tuple>
-#include <vector>
 
 // MyFunc is an example of a user-defined function to be integrated. It to be
 // written as either a class or a struct. It must have const member function

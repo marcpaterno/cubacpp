@@ -1,6 +1,7 @@
 #ifndef CUBACPP_INTEGRATION_RESULT_HH
 #define CUBACPP_INTEGRATION_RESULT_HH
 
+#include "cubacpp/common_results.hh"
 #include <ostream>
 #include <vector>
 
@@ -15,20 +16,32 @@ namespace cubacpp {
   // integration_results_v is used for returning integration results
   // for integrands that return std::vector.
 
-  struct integration_results_v {
+  struct integration_results_v : public common_results {
     std::vector<double> value;
     std::vector<double> error;
     std::vector<double> prob;
-    long long neval;
-    int nregions;
-    int status;
 
-    bool
-    converged() const
-    {
-      return status == 0;
-    };
+    integration_results_v(std::vector<double> v,
+                          std::vector<double> e,
+                          std::vector<double> p,
+                          long long neval,
+                          int nreg,
+                          int stat);
+
+    integration_results_v() = default;
   };
+
+  integration_results_v::integration_results_v(std::vector<double> v,
+                                               std::vector<double> e,
+                                               std::vector<double> p,
+                                               long long neval,
+                                               int nreg,
+                                               int stat)
+    : common_results(neval, nreg, stat)
+    , value(std::move(v))
+    , error(std::move(e))
+    , prob(std::move(p))
+  {}
 
   std::ostream&
   operator<<(std::ostream& os, integration_results_v const& r)
@@ -45,35 +58,38 @@ namespace cubacpp {
   // integration_result. This object contains the output of the
   // underlying CUBA integration routine called.
   template <std::size_t N>
-  struct integration_results {
+  struct integration_results : public common_results {
     std::array<double, N> value;
     std::array<double, N> error;
     std::array<double, N> prob;
-    long long neval;
-    int nregions;
-    int status;
 
-    bool
-    converged() const
-    {
-      return status == 0;
-    };
+    integration_results(std::array<double, N> const& v,
+                        std::array<double, N> const& e,
+                        std::array<double, N> const& p,
+                        long long neval,
+                        int nreg,
+                        int stat)
+      : common_results(neval, nreg, stat), value(v), error(e), prob(p)
+    {}
+
+    integration_results() = default;
   };
 
   template <>
-  struct integration_results<1> {
-    double value;    // the best estimate of the integral
-    double error;    // the estimated uncertainty of the integral
-    double prob;     // the chisquared probability; see CUBA docs
-    long long neval; // the number of integrand evalutions used
-    int nregions;    // the number of regions used for evaluation, -1 for VEGAS
-    int status;      // 0 indicates convergence, anything else failure
+  struct integration_results<1> : public common_results {
+    double value; // the best estimate of the integral
+    double error; // the estimated uncertainty of the integral
+    double prob;  // the chisquared probability; see CUBA docs
+    integration_results<1>(double v,
+                           double e,
+                           double p,
+                           long long neval,
+                           int nreg,
+                           int stat)
+      : common_results(neval, nreg, stat), value(v), error(e), prob(p)
+    {}
 
-    bool
-    converged() const
-    {
-      return status == 0;
-    };
+    integration_results<1>() = default;
   };
 
   using integration_result = integration_results<1>;
