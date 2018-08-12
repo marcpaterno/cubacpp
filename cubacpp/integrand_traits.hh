@@ -25,8 +25,6 @@ namespace cubacpp {
       static constexpr auto ndim = cubacpp::util::arity<F>();
       using result_type =
         decltype(std::apply(std::declval<F>(), std::array<double, ndim>()));
-      // static constexpr std::size_t ncomp = sizeof(result_type) /
-      // sizeof(double);
     };
 
     template <typename F>
