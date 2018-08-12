@@ -20,7 +20,7 @@ namespace cubacpp::detail {
     return res;
   }
 
-  template <class F>
+  template <typename F>
   int
   integrand(int const* ndim,
             double const x[],

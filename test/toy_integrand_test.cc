@@ -107,7 +107,7 @@ struct DEL_SIG_MIS_t {
   }
 };
 
-template <class ALG, class F>
+template <typename ALG, typename F>
 void
 time_integration(ALG alg,
                  F f,

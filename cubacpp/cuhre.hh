@@ -11,7 +11,7 @@ namespace cubacpp {
 
   // TODO: Remove the code duplication between CuhreIntegrate_v and
   // CurheIntegrate.
-  template <class F>
+  template <typename F>
   integration_results_v
   CuhreIntegrate_v(F const& f,
                    double epsrel,
@@ -78,7 +78,7 @@ namespace cubacpp {
       std::move(val), std::move(err), std::move(prob), neval, nregions, fail};
   }
 
-  template <class F>
+  template <typename F>
   integration_results<detail::ncomp<F>()>
   CuhreIntegrate(F const& f,
                  double epsrel,
@@ -148,7 +148,7 @@ namespace cubacpp {
     long long int maxeval = 50000;
     int key = -1;
 
-    template <class F>
+    template <typename F>
     integration_results<detail::ncomp<F>()>
     integrate(F const& f, double epsrel, double epsabs) const
     {
@@ -162,7 +162,7 @@ namespace cubacpp {
     long long int maxeval = 50000;
     int key = -1;
 
-    template <class F>
+    template <typename F>
     integration_results_v
     integrate(F const& f, double epsrel, double epsabs) const
     {

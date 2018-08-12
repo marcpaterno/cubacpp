@@ -9,7 +9,7 @@
 
 namespace cubacpp {
 
-  template <class F>
+  template <typename F>
   integration_results<detail::ncomp<F>()>
   VegasIntegrate(F const& f,
                  double epsrel,
@@ -62,7 +62,7 @@ namespace cubacpp {
     long long nincrease = 500;
     long long nbatch = 1000;
 
-    template <class F>
+    template <typename F>
     integration_results<detail::ncomp<F>()>
     integrate(F const& f, double epsrel, double epsabs) const
     {
