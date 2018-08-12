@@ -25,10 +25,10 @@ namespace cubacpp {
     constexpr int nvec = 1;
     long long neval = 0;
     int fail = 0;
-    using result_type = typename detail::integrand_traits<F>::result_type;
-    result_type val{};
-    result_type err{};
-    result_type prob{};
+    using function_return_type = typename detail::integrand_traits<F>::function_return_type;
+    function_return_type val{};
+    function_return_type err{};
+    function_return_type prob{};
     llVegas(detail::integrand_traits<F>::ndim,
             detail::ncomp<F>(),
             igrand,
