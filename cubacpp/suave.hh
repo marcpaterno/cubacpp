@@ -9,7 +9,7 @@
 
 namespace cubacpp {
 
-  template <class F>
+  template <typename F>
   integration_results<detail::ncomp<F>()>
   SuaveIntegrate(F const& f,
                  double epsrel,
@@ -63,7 +63,7 @@ namespace cubacpp {
     long long int nmin = 2;
     double flatness = 25.0;
 
-    template <class F>
+    template <typename F>
     integration_results<detail::ncomp<F>()>
     integrate(F const& f, double epsrel, double epsabs) const
     {
