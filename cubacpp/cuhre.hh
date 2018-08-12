@@ -21,6 +21,7 @@ namespace cubacpp {
                    long long maxeval = 50000,
                    int key = -1)
   {
+    using results_type = typename detail::integrand_traits<F>::integration_results_type;
     // If key was not specified, deduce the highest order we can used based on
     // the dimenstionality of the integrand.
     constexpr auto N = detail::integrand_traits<F>::ndim;
@@ -40,7 +41,7 @@ namespace cubacpp {
       }
     }
     if (key != 7 && key != 9 && key != 11 && key != 13) {
-      integration_results_v res;
+      results_type res;
       res.status = -2;
       return res;
     }
@@ -49,12 +50,12 @@ namespace cubacpp {
     int nregions = 0;
     long long neval = 0;
     int fail = 0;
-    using result_type = typename detail::integrand_traits<F>::result_type;
+    using function_return_type = typename detail::integrand_traits<F>::function_return_type;
     std::size_t constexpr ncomp = detail::ncomp<F>();
     // We have to make sure our vectors are of the right length...
-    result_type val(ncomp);
-    result_type err(ncomp);
-    result_type prob(ncomp);
+    function_return_type val(ncomp);
+    function_return_type err(ncomp);
+    function_return_type prob(ncomp);
     llCuhre(detail::integrand_traits<F>::ndim,
             ncomp,
             igrand,
@@ -74,8 +75,9 @@ namespace cubacpp {
             val.data(),
             err.data(),
             prob.data());
-    return integration_results_v{
-      std::move(val), std::move(err), std::move(prob), neval, nregions, fail};
+    return results_type(std::move(val),
+                        std::move(err),
+                        std::move(prob), neval, nregions, fail);
   }
 
   template <typename F>
@@ -88,6 +90,7 @@ namespace cubacpp {
                  long long maxeval = 50000,
                  int key = -1)
   {
+    using results_type = typename detail::integrand_traits<F>::integration_results_type;
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
     constexpr auto N = detail::integrand_traits<F>::ndim;
@@ -107,7 +110,7 @@ namespace cubacpp {
       }
     }
     if (key != 7 && key != 9 && key != 11 && key != 13) {
-      integration_results<detail::ncomp<F>()> res{};
+      results_type res;
       res.status = -2;
       return res;
     }
@@ -116,10 +119,10 @@ namespace cubacpp {
     int nregions = 0;
     long long neval = 0;
     int fail = 0;
-    using result_type = typename detail::integrand_traits<F>::result_type;
-    result_type val{};
-    result_type err{};
-    result_type prob{};
+    using function_return_type = typename detail::integrand_traits<F>::function_return_type;
+    function_return_type val{};
+    function_return_type err{};
+    function_return_type prob{};
     llCuhre(detail::integrand_traits<F>::ndim,
             detail::ncomp<F>(),
             igrand,
@@ -139,7 +142,7 @@ namespace cubacpp {
             (double*)&val,
             (double*)&err,
             (double*)&prob);
-    return integration_results<detail::ncomp<F>()>{val, err, prob, neval, nregions, fail};
+    return results_type(val, err, prob, neval, nregions, fail);
   }
 
   struct Cuhre {
