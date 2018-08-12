@@ -12,7 +12,7 @@ namespace cubacpp {
   // TODO: Remove the code duplication between CuhreIntegrate_v and
   // CurheIntegrate.
   template <typename F>
-  integration_results_v
+  auto
   CuhreIntegrate_v(F const& f,
                    double epsrel,
                    double epsabs,
@@ -74,12 +74,12 @@ namespace cubacpp {
             val.data(),
             err.data(),
             prob.data());
-    return {
+    return integration_results_v{
       std::move(val), std::move(err), std::move(prob), neval, nregions, fail};
   }
 
   template <typename F>
-  integration_results<detail::ncomp<F>()>
+  auto
   CuhreIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
@@ -139,7 +139,7 @@ namespace cubacpp {
             (double*)&val,
             (double*)&err,
             (double*)&prob);
-    return {val, err, prob, neval, nregions, fail};
+    return integration_results<detail::ncomp<F>()>{val, err, prob, neval, nregions, fail};
   }
 
   struct Cuhre {
