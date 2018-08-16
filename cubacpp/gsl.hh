@@ -27,7 +27,7 @@ namespace cubacpp {
         using fn = detail::integrand_traits<F>;
         static_assert(fn::ndim == 1,
                       "GSL Integrals only support 1D");
-        static_assert(std::is_same<typename fn::result_type, double>::value,
+        static_assert(std::is_same<typename fn::function_return_type, double>::value,
                       "GSL Integrals only support 1D");
         gsl_function out;
         out.function = static_cast<double (*)(double, void *)>(gsl_integrand<F>);
