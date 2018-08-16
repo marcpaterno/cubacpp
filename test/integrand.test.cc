@@ -57,7 +57,7 @@ TEST_CASE("2D vector 3D integrand can be called", "[integrand]")
 TEST_CASE("2D vector 2D integrand returning std::vector can be called",
           "[integrand]")
 {
-  auto f = [](double x, double y) { return std::vector{{x + y, x - y}}; };
+  auto f = [](double x, double y) { return std::vector<double>{{x + y, x - y}}; };
   auto igrand = cubacpp::detail::integrand<decltype(f)>;
   double res[] = {0., 0.};
   double const x[] = {3., 2.};

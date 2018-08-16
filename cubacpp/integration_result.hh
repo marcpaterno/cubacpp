@@ -2,6 +2,7 @@
 #define CUBACPP_INTEGRATION_RESULT_HH
 
 #include "cubacpp/common_results.hh"
+#include <array>
 #include <ostream>
 #include <vector>
 
