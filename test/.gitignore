@@ -6,5 +6,6 @@ Makefile
 Testing/
 cmake_install.cmake
 tests
+toy_integrand_test
 integrand_test
 integration_test

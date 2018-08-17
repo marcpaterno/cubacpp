@@ -1,6 +1,7 @@
 #include "catch2/catch.hpp"
 #include "cubacpp/cubacpp.hh"
 #include "cubacpp/common_results.hh"
+#include "cubacpp/gsl.hh"
 
 #include <array>
 #include <cmath>
@@ -147,7 +148,7 @@ TEST_CASE("vegas works", "[integration][vegas]")
   SECTION("sf1")
   {
     auto res = alg.integrate(sf1, epsrel, epsabs);
-    CHECK(res.value == Approx(0.5).epsilon(epsrel));
+    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf1res) < epsrel);
     CHECK(res.status == 0);
   }
@@ -155,7 +156,7 @@ TEST_CASE("vegas works", "[integration][vegas]")
   {
     alg.maxeval = 50 * 1000;
     auto res = alg.integrate(sf2, epsrel, epsabs);
-    CHECK(res.value == Approx(1.0).epsilon(epsrel));
+    CHECK(res.value == Approx(sf2res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf2res) < epsrel);
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
@@ -197,7 +198,7 @@ TEST_CASE("suave works", "[integration][suave]")
   SECTION("sf1")
   {
     auto res = alg.integrate(sf1, epsrel, epsabs);
-    CHECK(res.value == Approx(0.5).epsilon(epsrel));
+    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf1res) < epsrel);
     CHECK(res.status == 0);
   }
@@ -205,7 +206,7 @@ TEST_CASE("suave works", "[integration][suave]")
   {
     alg.maxeval = 50 * 1000;
     auto res = alg.integrate(sf2, epsrel, epsabs);
-    CHECK(res.value == Approx(1.0).epsilon(epsrel));
+    CHECK(res.value == Approx(sf2res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf2res) < epsrel);
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
@@ -238,5 +239,65 @@ TEST_CASE("suave works", "[integration][suave]")
     CHECK(res.value == Approx(sf6res).epsilon(epsrel));
     CHECK(fracerr(res.value, sf6res) < epsrel);
     CHECK(res.status == 0);
+  }
+}
+
+TEST_CASE("qag works", "[integration][qag]")
+{
+  cubacpp::QAG qag(0.0, 1.0, GSL_INTEG_GAUSS61, 20);
+  SECTION("sf1")
+  {
+    auto res = qag.integrate(sf1, epsrel, epsabs);
+    CHECK(res.status == 0);
+    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
+    CHECK(fracerr(res.value, sf1res) < epsrel);
+  }
+  SECTION("linear")
+  {
+    auto res = qag.integrate([](double a) { return a; }, epsrel, epsabs);
+    CHECK(res.status == 0);
+    CHECK(res.value == Approx(0.5).epsilon(epsrel));
+    CHECK(fracerr(res.value, 0.5) < epsrel);
+  }
+  SECTION("polynomial")
+  {
+    for (auto i = 0; i < 10; i++) {
+      for (auto j = 0; j < 10; j++) {
+        const double x = ((double) i) / 10,
+                     y = ((double) j) / 10,
+                     a2 = 2*x + y,
+                     a1 = 3*x*y - 3,
+                     a0 = x/(y + 1) + x*x*4;
+
+        auto res = qag.integrate([a2, a1, a0](double a) { return a2*a*a + a1*a + a0; },
+                                 epsrel, epsabs);
+        CHECK(res.status == 0);
+        CHECK(res.value == Approx((1.0/3.0) * a2 + 0.5 * a1 + a0));
+      }
+    }
+  }
+  SECTION("gaussian")
+  {
+    auto gaussian = [=](double x, double mu, double sigma) {
+      const double z = (x - mu) / sigma;
+      return 1 / (std::sqrt(2.0 * pi) * sigma) * std::exp(-z * z / 2);
+    };
+
+    auto gaussian_integral = [=](double xmin, double xmax, double mu, double sigma) {
+      const double denom = std::sqrt(2.0) * sigma;
+      return 0.5 * (std::erf((xmax - mu) / denom) - std::erf((xmin - mu) / denom));
+    };
+
+    for (auto i = 0; i < 10; i++) {
+      for (auto j = 0; j < 10; j++) {
+        const double mu = (((double) i) + 1) / 10.0,
+                     sigma = (((double) j) + 1) / 10.0;
+        auto res = qag.integrate([&](double x) { return gaussian(x, mu, sigma); },
+                                 epsrel, epsabs);
+        CHECK(res.status == 0);
+        CHECK(res.value == Approx(gaussian_integral(0.0, 1.0, mu, sigma))
+                                  .epsilon(epsrel).margin(epsabs));
+      }
+    }
   }
 }
