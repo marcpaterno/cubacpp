@@ -10,44 +10,69 @@
 namespace cubacpp {
 
   namespace detail {
+
     // The function template integrand is to be used, in conjunction with a
     // user-supplied class F, to provide the C-function to be passed to one of
     // the CUBA library's integration routines.
     template <typename F>
     int integrand(int const*, double const*, int const*, double* f, void*);
 
+    // integration_results_type_for<T>::type is the return type for integration
+    // routines when integrating a function with return type T. No general case
+    // is supplied; there are only specializations.
     template <typename>
-    struct irt_helper;
+    struct integration_results_type_for;
 
     template <>
-    struct irt_helper<std::vector<double>> {
+    struct integration_results_type_for<std::vector<double>> {
       using type = integration_results_v;
     };
 
     template <>
-    struct irt_helper<double> {
+    struct integration_results_type_for<double> {
       using type = integration_result;
     };
 
     template <std::size_t N>
-    struct irt_helper<std::array<double, N>> {
+    struct integration_results_type_for<std::array<double, N>> {
       using type = integration_results<N>;
     };
 
     // integrand_traits<F> provides information about the callable type
-    // F. The static data member 'ndim' reports the number of arguments
+    // F.
+    // The static data member 'ndim' reports the number of arguments
     // of the callable object (the dimensionality of the integral to be
-    // calculated). The nested type 'function_return_type' reports the return
+    // calculated).
+    //
+    // The nested type 'function_return_type' reports the return
     // type of the call. Expected types are 'double', or 'std::array<double, N>'
     // for any positive integral N.
+    //
+    // The nested type 'integration_results_type' reports the type returned from
+    // integrating this integrand.
+    //
+    // The nested type 'arg_type' reports the array typed used to pass arguments
+    // to the wrapped function.
     template <typename F>
     struct integrand_traits {
       static constexpr auto ndim = cubacpp::util::arity<F>();
+
       using function_return_type =
         decltype(std::apply(std::declval<F>(), std::array<double, ndim>()));
+
       using integration_results_type =
-        typename irt_helper<function_return_type>::type;
+        typename integration_results_type_for<function_return_type>::type;
+
       using arg_type = std::array<double, ndim>;
+    };
+
+    template <typename F>
+    std::size_t
+    runtime_ncomp()
+    {
+      typename integrand_traits<F>::arg_type args{};
+      F igrand;
+      return std::apply(igrand, args).size();
     };
 
     template <typename F>
@@ -55,27 +80,20 @@ namespace cubacpp {
     ncomp()
     {
       using rt = typename integrand_traits<F>::function_return_type;
-      if constexpr (std::is_same_v<rt, std::vector<double>>) {
-        typename integrand_traits<F>::arg_type args{};
-        F igrand;
-        return std::apply(igrand, args).size();
-        return 4;
-      } else {
-        return sizeof(rt) / sizeof(double);
-      }
+      return sizeof(rt) / sizeof(double);
     };
 
-    template <typename F>
-    static typename integrand_traits<F>::integration_results_type
-    default_construct()
-    {
-      using type = typename integrand_traits<F>::integration_results_type;
-      if constexpr (std::is_same_v<type, std::vector<double>>) {
-        return type(ncomp);
-      } else {
-        return type{};
-      }
-    }
+    // template <typename F>
+    // static typename integrand_traits<F>::integration_results_type
+    // default_construct()
+    // {
+    //   using type = typename integrand_traits<F>::integration_results_type;
+    //   if constexpr (std::is_same_v<type, std::vector<double>>) {
+    //     return type(ncomp<F>());
+    //   } else {
+    //     return type{};
+    //   }
+    // }
 
   }
 }

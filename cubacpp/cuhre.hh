@@ -53,7 +53,7 @@ namespace cubacpp {
     int fail = 0;
     using function_return_type =
       typename detail::integrand_traits<F>::function_return_type;
-    std::size_t ncomp = detail::ncomp<F>();
+    std::size_t ncomp = detail::runtime_ncomp<F>();
     // We have to make sure our vectors are of the right length...
     function_return_type val(ncomp);
     function_return_type err(ncomp);
