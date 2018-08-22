@@ -1,8 +1,8 @@
 #ifndef CUBACPP_GSL_HH
 #define CUBACPP_GSL_HH
 
-#include <gsl/gsl_integration.h>
 #include <gsl/gsl_errno.h>
+#include <gsl/gsl_integration.h>
 
 #include "cubacpp/arity.hh"
 #include "cubacpp/integrand.hh"
@@ -14,25 +14,26 @@ namespace cubacpp {
     // GSL takes a different integrand format from Cuba - this and the following
     // function will help that
     template <class F>
-    double gsl_integrand(double x, void *params)
+    double
+    gsl_integrand(double x, void* params)
     {
-        F *f = reinterpret_cast<F*>(params);
-        return (*f)(x);
+      F* f = reinterpret_cast<F*>(params);
+      return (*f)(x);
     }
 
-    template<typename F>
+    template <typename F>
     gsl_function
-    make_gsl_integrand(F const *f)
+    make_gsl_integrand(F const* f)
     {
-        using fn = detail::integrand_traits<F>;
-        static_assert(fn::ndim == 1,
-                      "GSL Integrals only support 1D");
-        static_assert(std::is_same<typename fn::function_return_type, double>::value,
-                      "GSL Integrals only support 1D");
-        gsl_function out;
-        out.function = static_cast<double (*)(double, void *)>(gsl_integrand<F>);
-        out.params = const_cast<void *>(reinterpret_cast<void const*>(f));
-        return out;
+      using fn = detail::integrand_traits<F>;
+      static_assert(fn::ndim == 1, "GSL Integrals only support 1D");
+      static_assert(
+        std::is_same<typename fn::function_return_type, double>::value,
+        "GSL Integrals only support 1D");
+      gsl_function out;
+      out.function = static_cast<double (*)(double, void*)>(gsl_integrand<F>);
+      out.params = const_cast<void*>(reinterpret_cast<void const*>(f));
+      return out;
     }
   }
 
@@ -40,7 +41,7 @@ namespace cubacpp {
   template <class F>
   integration_results<1>
   QAGIntegrate(F const& f,
-               gsl_integration_workspace *gsl_wkspc,
+               gsl_integration_workspace* gsl_wkspc,
                double a,
                double b,
                double epsrel,
@@ -58,35 +59,27 @@ namespace cubacpp {
     //  GSL_ESING
     //  GSL_EDIVERGE
     //  GSL_EDOM
-    int retval = gsl_integration_qag(&igrand, 
-                                     a, b,
-                                     epsabs, epsrel,
-                                     limit, key,
-                                     gsl_wkspc,
-                                     &val, &err);
+    int retval = gsl_integration_qag(
+      &igrand, a, b, epsabs, epsrel, limit, key, gsl_wkspc, &val, &err);
     // TODO: give sensible values for probability, neval, etc
     return {val, err, 0.0, 0, 0, retval == GSL_SUCCESS ? 0 : 1};
   }
 
   struct GSLIntegrator {
   protected:
-    gsl_integration_workspace *wkspc;
+    gsl_integration_workspace* wkspc;
     size_t limit = 0;
 
   public:
     GSLIntegrator(std::size_t n)
-      : wkspc(gsl_integration_workspace_alloc(n))
-      , limit(n)
-      {}
+      : wkspc(gsl_integration_workspace_alloc(n)), limit(n)
+    {}
 
-    GSLIntegrator(const GSLIntegrator& other)
-      : GSLIntegrator(other.limit)
-      {}
+    GSLIntegrator(const GSLIntegrator& other) : GSLIntegrator(other.limit) {}
 
     GSLIntegrator(GSLIntegrator&& other)
-      : wkspc(other.wkspc)
-      , limit(other.limit)
-      {}
+      : wkspc(other.wkspc), limit(other.limit)
+    {}
 
     ~GSLIntegrator()
     {
@@ -101,12 +94,14 @@ namespace cubacpp {
     std::size_t limit;
 
     /* Unlike Cuba, the GSL integration routines integrate an explicit range
-     * (rather than across the unit hypercube). It will integrate from `range_start`
-     * to `range_end`.
+     * (rather than across the unit hypercube). It will integrate from
+     * `range_start` to `range_end`.
      *
-     * From GSL Docs (https://www.gnu.org/software/gsl/doc/html/integration.html#qag-adaptive-integration):
+     * From GSL Docs
+     * (https://www.gnu.org/software/gsl/doc/html/integration.html#qag-adaptive-integration):
      *
-     * The integration rule is determined by the value of key, which should be chosen from the following symbolic names,
+     * The integration rule is determined by the value of key, which should be
+     * chosen from the following symbolic names,
      *
      * GSL_INTEG_GAUSS15 (key = 1)
      * GSL_INTEG_GAUSS21 (key = 2)
@@ -117,14 +112,16 @@ namespace cubacpp {
      *
      * corresponding to the 15, 21, 31, 41, 51 and 61 point Gauss-Kronrod rules.
      */
-    QAG(double range_start = 0, double range_end = 1,
-        int key = GSL_INTEG_GAUSS61, std::size_t n = 10)
-        : GSLIntegrator(n)
-        , range_start(range_start)
-        , range_end(range_end)
-        , key(key)
-        , limit(n)
-        {}
+    QAG(double range_start = 0,
+        double range_end = 1,
+        int key = GSL_INTEG_GAUSS61,
+        std::size_t n = 10)
+      : GSLIntegrator(n)
+      , range_start(range_start)
+      , range_end(range_end)
+      , key(key)
+      , limit(n)
+    {}
 
     QAG&
     with_range(double start, double end)
@@ -139,10 +136,8 @@ namespace cubacpp {
     integration_results<detail::ncomp<F>()>
     integrate(F const& f, double epsrel, double epsabs) const
     {
-      return QAGIntegrate(f, wkspc,
-                          range_start, range_end,
-                          epsrel, epsabs,
-                          key, limit);
+      return QAGIntegrate(
+        f, wkspc, range_start, range_end, epsrel, epsabs, key, limit);
     }
   };
 }

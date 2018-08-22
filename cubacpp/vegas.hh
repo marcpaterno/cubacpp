@@ -25,7 +25,8 @@ namespace cubacpp {
     constexpr int nvec = 1;
     long long neval = 0;
     int fail = 0;
-    using function_return_type = typename detail::integrand_traits<F>::function_return_type;
+    using function_return_type =
+      typename detail::integrand_traits<F>::function_return_type;
     function_return_type val{};
     function_return_type err{};
     function_return_type prob{};

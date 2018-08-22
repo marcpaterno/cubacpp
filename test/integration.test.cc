@@ -1,6 +1,6 @@
 #include "catch2/catch.hpp"
-#include "cubacpp/cubacpp.hh"
 #include "cubacpp/common_results.hh"
+#include "cubacpp/cubacpp.hh"
 #include "cubacpp/gsl.hh"
 
 #include <array>
@@ -115,18 +115,18 @@ TEST_CASE("cuhre works", "[integration][cuhre]")
     CHECK(res.neval < 10000);
     CHECK(res.status == 0);
   }
- SECTION("v4f2")
- {
-   auto res = alg.integrate(v4f2, epsrel, epsabs);
-   CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
-   CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
-   CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
-   CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
-   for (std::size_t i = 0; i != 4; ++i) {
-     CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
-   }
-   CHECK(res.status == 0);
- }
+  SECTION("v4f2")
+  {
+    auto res = alg.integrate(v4f2, epsrel, epsabs);
+    CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
+    CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
+    CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
+    CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
+    for (std::size_t i = 0; i != 4; ++i) {
+      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+    }
+    CHECK(res.status == 0);
+  }
   SECTION("myfunc")
   {
     MyFunc ff{3.0};
@@ -265,16 +265,15 @@ TEST_CASE("qag works", "[integration][qag]")
   {
     for (auto i = 0; i < 10; i++) {
       for (auto j = 0; j < 10; j++) {
-        const double x = ((double) i) / 10,
-                     y = ((double) j) / 10,
-                     a2 = 2*x + y,
-                     a1 = 3*x*y - 3,
-                     a0 = x/(y + 1) + x*x*4;
+        const double x = ((double)i) / 10, y = ((double)j) / 10, a2 = 2 * x + y,
+                     a1 = 3 * x * y - 3, a0 = x / (y + 1) + x * x * 4;
 
-        auto res = qag.integrate([a2, a1, a0](double a) { return a2*a*a + a1*a + a0; },
-                                 epsrel, epsabs);
+        auto res = qag.integrate(
+          [a2, a1, a0](double a) { return a2 * a * a + a1 * a + a0; },
+          epsrel,
+          epsabs);
         CHECK(res.status == 0);
-        CHECK(res.value == Approx((1.0/3.0) * a2 + 0.5 * a1 + a0));
+        CHECK(res.value == Approx((1.0 / 3.0) * a2 + 0.5 * a1 + a0));
       }
     }
   }
@@ -285,20 +284,23 @@ TEST_CASE("qag works", "[integration][qag]")
       return 1 / (std::sqrt(2.0 * pi) * sigma) * std::exp(-z * z / 2);
     };
 
-    auto gaussian_integral = [=](double xmin, double xmax, double mu, double sigma) {
-      const double denom = std::sqrt(2.0) * sigma;
-      return 0.5 * (std::erf((xmax - mu) / denom) - std::erf((xmin - mu) / denom));
-    };
+    auto gaussian_integral =
+      [=](double xmin, double xmax, double mu, double sigma) {
+        const double denom = std::sqrt(2.0) * sigma;
+        return 0.5 *
+               (std::erf((xmax - mu) / denom) - std::erf((xmin - mu) / denom));
+      };
 
     for (auto i = 0; i < 10; i++) {
       for (auto j = 0; j < 10; j++) {
-        const double mu = (((double) i) + 1) / 10.0,
-                     sigma = (((double) j) + 1) / 10.0;
-        auto res = qag.integrate([&](double x) { return gaussian(x, mu, sigma); },
-                                 epsrel, epsabs);
+        const double mu = (((double)i) + 1) / 10.0,
+                     sigma = (((double)j) + 1) / 10.0;
+        auto res = qag.integrate(
+          [&](double x) { return gaussian(x, mu, sigma); }, epsrel, epsabs);
         CHECK(res.status == 0);
         CHECK(res.value == Approx(gaussian_integral(0.0, 1.0, mu, sigma))
-                                  .epsilon(epsrel).margin(epsabs));
+                             .epsilon(epsrel)
+                             .margin(epsabs));
       }
     }
   }

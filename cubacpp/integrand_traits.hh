@@ -66,12 +66,11 @@ namespace cubacpp {
     };
 
     template <typename F>
-    static
-    typename integrand_traits<F>::integration_results_type
+    static typename integrand_traits<F>::integration_results_type
     default_construct()
     {
       using type = typename integrand_traits<F>::integration_results_type;
-      if constexpr(std::is_same_v<type, std::vector<double>>) {
+      if constexpr (std::is_same_v<type, std::vector<double>>) {
         return type(ncomp);
       } else {
         return type{};
