@@ -16,4 +16,3 @@ find_package(cuba REQUIRED)
 find_package(GSL REQUIRED)
 
 add_subdirectory(test)
-
