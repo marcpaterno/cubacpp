@@ -51,7 +51,7 @@ namespace cubacpp {
     long long neval = 0;
     int fail = 0;
     using function_return_type = typename detail::integrand_traits<F>::function_return_type;
-    std::size_t constexpr ncomp = detail::ncomp<F>();
+    std::size_t ncomp = detail::ncomp<F>();
     // We have to make sure our vectors are of the right length...
     function_return_type val(ncomp);
     function_return_type err(ncomp);
@@ -91,6 +91,7 @@ namespace cubacpp {
                  int key = -1)
   {
     using results_type = typename detail::integrand_traits<F>::integration_results_type;
+    using function_return_type = typename detail::integrand_traits<F>::function_return_type;    
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
     constexpr auto N = detail::integrand_traits<F>::ndim;
@@ -119,7 +120,7 @@ namespace cubacpp {
     int nregions = 0;
     long long neval = 0;
     int fail = 0;
-    using function_return_type = typename detail::integrand_traits<F>::function_return_type;
+
     function_return_type val{};
     function_return_type err{};
     function_return_type prob{};

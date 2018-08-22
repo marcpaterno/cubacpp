@@ -47,14 +47,36 @@ namespace cubacpp {
         decltype(std::apply(std::declval<F>(), std::array<double, ndim>()));
       using integration_results_type =
         typename irt_helper<function_return_type>::type;
+      using arg_type = std::array<double, ndim>;
     };
 
     template <typename F>
     constexpr std::size_t
     ncomp()
     {
-      return sizeof(typename integrand_traits<F>::function_return_type) / sizeof(double);
+      using rt = typename integrand_traits<F>::function_return_type;
+      if constexpr (std::is_same_v<rt, std::vector<double>>) {
+        typename integrand_traits<F>::arg_type args{};
+        F igrand;
+        return std::apply(igrand, args).size();
+        return 4;
+      } else {
+        return sizeof(rt) / sizeof(double);
+      }
     };
+
+    template <typename F>
+    static
+    typename integrand_traits<F>::integration_results_type
+    default_construct()
+    {
+      using type = typename integrand_traits<F>::integration_results_type;
+      if constexpr(std::is_same_v<type, std::vector<double>>) {
+        return type(ncomp);
+      } else {
+        return type{};
+      }
+    }
 
   }
 }

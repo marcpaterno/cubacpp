@@ -48,23 +48,23 @@ sf2(double x, double y)
 };
 double constexpr sf2res = 1.0;
 
-// v3f2 is an example vector-valued function of two arguments.
-inline std::array<double, 3>
-v3f2(double x, double y)
+// v4f2 is an example vector-valued function of two arguments.
+inline std::array<double, 4>
+v4f2(double x, double y)
 {
-  double f1 = x + y;
-  double f2 = x * f1;
-  double f3 = y * f1;
-  return {{f1, f2, f3}};
+  double const f1 = x + y;
+  double const f2 = x * f1;
+  double const f3 = y * f1;
+  return {{f1, f2, f3, f1}};
 }
-std::array<double, 3> constexpr v3f2res{{1, 7. / 12., 7. / 12.}};
+std::array<double, 4> constexpr v4f2res{{1, 7. / 12., 7. / 12., 1.}};
 
 class MyVFunc {
 public:
   std::vector<double>
   operator()(double x, double y) const
   {
-    auto val = v3f2(x, y);
+    auto val = v4f2(x, y);
     return {val.cbegin(), val.cend()};
   }
 };
@@ -96,8 +96,9 @@ TEST_CASE("vcuhre works", "[integration][cuhre]")
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
-    for (std::size_t i = 0; i != 3; ++i) {
-      CHECK(fracerr(res.value[i], v3f2res[i]) < epsrel);
+    CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
+    for (std::size_t i = 0; i != 4; ++i) {
+      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
@@ -114,17 +115,18 @@ TEST_CASE("cuhre works", "[integration][cuhre]")
     CHECK(res.neval < 10000);
     CHECK(res.status == 0);
   }
-  SECTION("v3f2")
-  {
-    auto res = alg.integrate(v3f2, epsrel, epsabs);
-    CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
-    CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
-    CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
-    for (std::size_t i = 0; i != 3; ++i) {
-      CHECK(fracerr(res.value[i], v3f2res[i]) < epsrel);
-    }
-    CHECK(res.status == 0);
-  }
+ SECTION("v4f2")
+ {
+   auto res = alg.integrate(v4f2, epsrel, epsabs);
+   CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
+   CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
+   CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
+   CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
+   for (std::size_t i = 0; i != 4; ++i) {
+     CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+   }
+   CHECK(res.status == 0);
+ }
   SECTION("myfunc")
   {
     MyFunc ff{3.0};
@@ -161,15 +163,15 @@ TEST_CASE("vegas works", "[integration][vegas]")
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
   }
-  SECTION("v3f2")
+  SECTION("v4f2")
   {
     alg.maxeval = 200 * 1000;
-    auto res = alg.integrate(v3f2, epsrel, epsabs);
+    auto res = alg.integrate(v4f2, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     for (std::size_t i = 0; i != 3; ++i) {
-      CHECK(fracerr(res.value[i], v3f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
@@ -211,15 +213,15 @@ TEST_CASE("suave works", "[integration][suave]")
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
   }
-  SECTION("v3f2")
+  SECTION("v4f2")
   {
     alg.maxeval = 50 * 1000;
-    auto res = alg.integrate(v3f2, epsrel, epsabs);
+    auto res = alg.integrate(v4f2, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     for (std::size_t i = 0; i != 3; ++i) {
-      CHECK(fracerr(res.value[i], v3f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
