@@ -51,10 +51,6 @@ namespace cubacpp {
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
     auto igrand = detail::make_gsl_integrand<F>(&f);
-    constexpr int nvec = 1;
-    int nregions = 0;
-    long long neval = 0;
-    int fail = 0;
     double val, err;
     // Possible error codes:
     //  GSL_EMAXITER
