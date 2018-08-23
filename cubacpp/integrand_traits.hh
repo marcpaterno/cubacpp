@@ -83,17 +83,17 @@ namespace cubacpp {
       return sizeof(rt) / sizeof(double);
     };
 
-    // template <typename F>
-    // static typename integrand_traits<F>::integration_results_type
-    // default_construct()
-    // {
-    //   using type = typename integrand_traits<F>::integration_results_type;
-    //   if constexpr (std::is_same_v<type, std::vector<double>>) {
-    //     return type(ncomp<F>());
-    //   } else {
-    //     return type{};
-    //   }
-    // }
+    template <typename F>
+    static typename integrand_traits<F>::integration_results_type
+    default_construct()
+    {
+      using type = typename integrand_traits<F>::integration_results_type;
+      if constexpr (std::is_same_v<type, std::vector<double>>) {
+        return type(ncomp<F>());
+      } else {
+        return type{};
+      }
+    }
 
   }
 }
