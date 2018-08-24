@@ -95,6 +95,25 @@ namespace cubacpp {
       }
     }
 
+    template <typename F, typename RES>
+    std::tuple<std::size_t, double*, double*, double*>
+    make_cuba_args(F f, RES& result)
+    {
+      if constexpr (std::is_same_v<typename detail::integrand_traits<decltype(
+                                     f)>::function_return_type,
+                                   std::vector<double>>) {
+        return std::make_tuple(detail::runtime_ncomp(f),
+                               result.value.data(),
+                               result.error.data(),
+                               result.prob.data());
+      } else {
+        return std::make_tuple(detail::ncomp<F>(),
+                               (double*)&result.value,
+                               (double*)&result.error,
+                               (double*)&result.prob);
+      }
+    }
+
   }
 }
 #endif

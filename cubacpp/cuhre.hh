@@ -52,21 +52,7 @@ namespace cubacpp {
 
     auto res = detail::default_construct(f);
 
-    auto [nc, pvals, perrs, pprobs] = [](auto f, auto& result) {
-      if constexpr (std::is_same_v<typename detail::integrand_traits<decltype(
-                                     f)>::function_return_type,
-                                   std::vector<double>>) {
-        return std::make_tuple(detail::runtime_ncomp(f),
-                               result.value.data(),
-                               result.error.data(),
-                               result.prob.data());
-      } else {
-        return std::make_tuple(detail::ncomp<F>(),
-                               (double*)&result.value,
-                               (double*)&result.error,
-                               (double*)&result.prob);
-      }
-    }(f, res);
+    auto [nc, pvals, perrs, pprobs] = detail::make_cuba_args(f, res);
 
     llCuhre(detail::integrand_traits<F>::ndim,
             nc,
