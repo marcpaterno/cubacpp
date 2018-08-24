@@ -7,8 +7,6 @@
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
 
-#include <tuple>
-
 namespace cubacpp {
 
   template <typename F>
