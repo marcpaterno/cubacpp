@@ -30,6 +30,7 @@ namespace cubacpp {
                           int stat);
 
     integration_results_v() = default;
+    explicit integration_results_v(std::size_t n);
   };
 
   integration_results_v::integration_results_v(std::vector<double> v,
@@ -43,6 +44,13 @@ namespace cubacpp {
     , error(std::move(e))
     , prob(std::move(p))
   {}
+
+  integration_results_v::integration_results_v(std::size_t n)
+    : common_results()
+    , value(n)
+    , error(n)
+    , prob(n)
+    {}
 
   std::ostream&
   operator<<(std::ostream& os, integration_results_v const& r)

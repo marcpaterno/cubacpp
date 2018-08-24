@@ -92,7 +92,7 @@ TEST_CASE("vcuhre works", "[integration][cuhre]")
   SECTION("myvfunc")
   {
     MyVFunc ff;
-    auto res = alg.integrate(ff, epsrel, epsabs);
+    cubacpp::integration_results_v res = alg.integrate(ff, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));

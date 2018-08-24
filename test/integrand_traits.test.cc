@@ -17,33 +17,47 @@ using std::vector;
 template <std::size_t N>
 using darray = std::array<double, N>;
 
+double
+f1(double)
+{
+  return 1.0;
+}
+double
+f2(double, double)
+{
+  return 2.0;
+}
+double
+f3(double, double, double)
+{
+  return 3.0;
+}
+
 TEST_CASE("scalar functions")
 {
 
   SECTION("free function")
   {
-    using itraits1 = integrand_traits<double(double)>;
+    using itraits1 = integrand_traits<decltype(f1)>;
     static_assert(itraits1::ndim == 1UL);
     static_assert(is_same_v<itraits1::function_return_type, double>);
     static_assert(is_same_v<itraits1::arg_type, darray<1>>);
-    static_assert(is_same_v<decltype(default_construct<double(double)>()),
-                            integration_result>);
+    static_assert(
+      is_same_v<decltype(default_construct(f1)), integration_result>);
 
-    using itraits2 = integrand_traits<double(double, double)>;
+    using itraits2 = integrand_traits<decltype(f2)>;
     static_assert(itraits2::ndim == 2UL);
     static_assert(is_same_v<itraits2::function_return_type, double>);
     static_assert(is_same_v<itraits2::arg_type, darray<2>>);
     static_assert(
-      is_same_v<decltype(default_construct<double(double, double)>()),
-                integration_result>);
+      is_same_v<decltype(default_construct(f2)), integration_result>);
 
-    using itraits3 = integrand_traits<double(double, double, double)>;
+    using itraits3 = integrand_traits<decltype(f3)>;
     static_assert(itraits3::ndim == 3UL);
     static_assert(is_same_v<itraits3::function_return_type, double>);
     static_assert(is_same_v<itraits3::arg_type, darray<3>>);
     static_assert(
-      is_same_v<decltype(default_construct<double(double, double, double)>()),
-                integration_result>);
+      is_same_v<decltype(default_construct(f3)), integration_result>);
   }
 
   SECTION("callable object")
@@ -60,22 +74,28 @@ TEST_CASE("scalar functions")
     static_assert(itraits1::ndim == 4UL);
     static_assert(is_same_v<itraits1::function_return_type, double>);
     static_assert(is_same_v<itraits1::arg_type, darray<4>>);
+    SF4 f;
     static_assert(
-      is_same_v<decltype(default_construct<SF4>()), integration_result>);
+      is_same_v<decltype(default_construct(f)), integration_result>);
   }
 }
 
+darray<7>
+g2(double, double)
+{
+  return {};
+}
 TEST_CASE("array functions")
 {
   using arry = darray<7>;
   SECTION("free functions")
   {
-    using itraits1 = integrand_traits<arry(double, double)>;
+    using itraits1 = integrand_traits<decltype(g2)>;
     static_assert(itraits1::ndim == 2UL);
     static_assert(is_same_v<itraits1::function_return_type, arry>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
-    static_assert(is_same_v<decltype(default_construct<arry(double, double)>()),
-                            integration_results<7UL>>);
+    static_assert(
+      is_same_v<decltype(default_construct(g2)), integration_results<7UL>>);
   }
 
   SECTION("callable object")
@@ -92,22 +112,35 @@ TEST_CASE("array functions")
     static_assert(itraits1::ndim == 2UL);
     static_assert(is_same_v<itraits1::function_return_type, arry>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
-    static_assert(is_same_v<decltype(default_construct<A10SF2>()),
-                            integration_results<10UL>>);
+    A10SF2 f;
+    static_assert(
+      is_same_v<decltype(default_construct(f)), integration_results<10UL>>);
   };
+}
+
+std::vector<double>
+ff(double, double)
+{
+  return std::vector<double>(10, 1.5);
 }
 
 TEST_CASE("vector functions")
 {
   SECTION("free functions")
   {
-    using itraits1 = integrand_traits<vector<double>(double, double)>;
+    using itraits1 = integrand_traits<decltype(ff)>;
     static_assert(itraits1::ndim == 2UL);
     static_assert(is_same_v<itraits1::function_return_type, vector<double>>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
+    // TODO: This doesn't work -- we need to use the object ff, not just its
+    // type, because we need to invoke it to get the size of the vector!
+    auto ires = default_construct(ff);
+    REQUIRE(ires.value.size() == 10UL);
+    REQUIRE(ires.error.size() == 10UL);
+    REQUIRE(ires.prob.size() == 10UL);
+
     static_assert(
-      is_same_v<decltype(default_construct<vector<double>(double, double)>()),
-                integration_results_v>);
+      is_same_v<decltype(default_construct(ff)), integration_results_v>);
   }
   SECTION("callable object")
   {
@@ -122,7 +155,8 @@ TEST_CASE("vector functions")
     static_assert(itraits1::ndim == 4UL);
     static_assert(is_same_v<itraits1::function_return_type, vector<double>>);
     static_assert(is_same_v<itraits1::arg_type, darray<4>>);
+    V5SF4 f;
     static_assert(
-      is_same_v<decltype(default_construct<V5SF4>()), integration_results_v>);
+      is_same_v<decltype(default_construct(f)), integration_results_v>);
   }
 }

@@ -68,11 +68,10 @@ namespace cubacpp {
 
     template <typename F>
     std::size_t
-    runtime_ncomp()
+    runtime_ncomp(F f)
     {
       typename integrand_traits<F>::arg_type args{};
-      F igrand;
-      return std::apply(igrand, args).size();
+      return std::apply(f, args).size();
     };
 
     template <typename F>
@@ -85,13 +84,14 @@ namespace cubacpp {
 
     template <typename F>
     static typename integrand_traits<F>::integration_results_type
-    default_construct()
+    default_construct(F f)
     {
-      using type = typename integrand_traits<F>::integration_results_type;
-      if constexpr (std::is_same_v<type, std::vector<double>>) {
-        return type(ncomp<F>());
+      using rtype = typename integrand_traits<F>::integration_results_type;
+      using ftype = typename integrand_traits<F>::function_return_type;
+      if constexpr (std::is_same_v<ftype, std::vector<double>>) {
+        return rtype(runtime_ncomp(f));
       } else {
-        return type{};
+        return rtype{};
       }
     }
 

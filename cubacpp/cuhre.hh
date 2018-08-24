@@ -48,16 +48,15 @@ namespace cubacpp {
     }
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
-    int nregions = 0;
-    long long neval = 0;
-    int fail = 0;
-    using function_return_type =
-      typename detail::integrand_traits<F>::function_return_type;
-    std::size_t ncomp = detail::runtime_ncomp<F>();
+    // int nregions = 0;
+    // long long neval = 0;
+    // int fail = 0;
+
+    std::size_t ncomp = detail::runtime_ncomp(f);
     // We have to make sure our vectors are of the right length...
-    function_return_type val(ncomp);
-    function_return_type err(ncomp);
-    function_return_type prob(ncomp);
+    results_type res = detail::default_construct(f);
+    // function_return_type err(ncomp);
+    // function_return_type prob(ncomp);
     llCuhre(detail::integrand_traits<F>::ndim,
             ncomp,
             igrand,
@@ -71,14 +70,13 @@ namespace cubacpp {
             key,
             nullptr,
             nullptr,
-            &nregions,
-            &neval,
-            &fail,
-            val.data(),
-            err.data(),
-            prob.data());
-    return results_type(
-      std::move(val), std::move(err), std::move(prob), neval, nregions, fail);
+            &res.nregions,
+            &res.neval,
+            &res.status,
+            res.value.data(),
+            res.error.data(),
+            res.prob.data());
+    return res;
   }
 
   template <typename F>
