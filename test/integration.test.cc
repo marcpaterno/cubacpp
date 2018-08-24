@@ -144,6 +144,25 @@ TEST_CASE("cuhre works", "[integration][cuhre]")
   }
 }
 
+TEST_CASE("vegas works for vector functions", "[integration][vegas]")
+{
+  cubacpp::Vegas alg;
+
+  SECTION("myvfunc")
+  {
+    MyVFunc ff;
+    alg.maxeval = 200 * 1000; // value tweaked to reach convergence
+    cubacpp::integration_results_v res = alg.integrate(ff, epsrel, epsabs);
+    CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
+    CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
+    CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
+    CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
+    for (std::size_t i = 0; i != 4; ++i) {
+      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+    }
+    CHECK(res.status == 0);
+  }
+}
 TEST_CASE("vegas works", "[integration][vegas]")
 {
   cubacpp::Vegas alg;

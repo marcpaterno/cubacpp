@@ -10,7 +10,7 @@
 namespace cubacpp {
 
   template <typename F>
-  integration_results<detail::ncomp<F>()>
+  auto
   VegasIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
@@ -23,15 +23,13 @@ namespace cubacpp {
   {
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
-    long long neval = 0;
-    int fail = 0;
-    using function_return_type =
-      typename detail::integrand_traits<F>::function_return_type;
-    function_return_type val{};
-    function_return_type err{};
-    function_return_type prob{};
+
+    auto res = detail::default_construct(f);
+    auto [nc, pvals, perrs, pprobs] = detail::make_cuba_args(f, res);
+    res.nregions = -1;
+
     llVegas(detail::integrand_traits<F>::ndim,
-            detail::ncomp<F>(),
+            nc,
             igrand,
             (void*)&f,
             nvec,
@@ -47,12 +45,12 @@ namespace cubacpp {
             0,
             nullptr,
             nullptr,
-            &neval,
-            &fail,
-            (double*)&val,
-            (double*)&err,
-            (double*)&prob);
-    return {val, err, prob, neval, -1, fail};
+            &res.neval,
+            &res.status,
+            pvals,
+            perrs,
+            pprobs);
+    return res;
   }
 
   struct Vegas {
@@ -64,7 +62,7 @@ namespace cubacpp {
     long long nbatch = 1000;
 
     template <typename F>
-    integration_results<detail::ncomp<F>()>
+    auto
     integrate(F const& f, double epsrel, double epsabs) const
     {
       return VegasIntegrate(
