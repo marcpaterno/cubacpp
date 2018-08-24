@@ -48,16 +48,21 @@ namespace cubacpp {
     }
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
-    // int nregions = 0;
-    // long long neval = 0;
-    // int fail = 0;
 
-    std::size_t ncomp = detail::runtime_ncomp(f);
-    // We have to make sure our vectors are of the right length...
     auto res = detail::default_construct(f);
 
+    std::size_t const nc = [](auto f) {
+      if constexpr (std::is_same_v<typename detail::integrand_traits<decltype(
+                                     f)>::function_return_type,
+                                   std::vector<double>>) {
+        return detail::runtime_ncomp(f);
+      } else {
+        return detail::ncomp<F>();
+      }
+    }(f);
+
     llCuhre(detail::integrand_traits<F>::ndim,
-            ncomp,
+            nc,
             igrand,
             (void*)&f,
             nvec,
@@ -119,8 +124,18 @@ namespace cubacpp {
 
     auto res = detail::default_construct(f);
 
+    std::size_t const nc = [](auto f) {
+      if constexpr (std::is_same_v<typename detail::integrand_traits<decltype(
+                                     f)>::function_return_type,
+                                   std::vector<double>>) {
+        return detail::runtime_ncomp(f);
+      } else {
+        return detail::ncomp<F>();
+      }
+    }(f);
+
     llCuhre(detail::integrand_traits<F>::ndim,
-            detail::ncomp<F>(),
+            nc,
             igrand,
             (void*)&f,
             nvec,

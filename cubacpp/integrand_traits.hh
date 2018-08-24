@@ -84,7 +84,7 @@ namespace cubacpp {
 
     template <typename F>
     static typename integrand_traits<F>::integration_results_type
-    default_construct(F f)
+    default_construct([[maybe_unused]] F f)
     {
       using rtype = typename integrand_traits<F>::integration_results_type;
       using ftype = typename integrand_traits<F>::function_return_type;
