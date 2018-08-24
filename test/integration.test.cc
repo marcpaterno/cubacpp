@@ -85,9 +85,9 @@ fracerr(double actual, double expected)
   return std::abs((actual - expected) / expected);
 }
 
-TEST_CASE("vcuhre works", "[integration][cuhre]")
+TEST_CASE("cuhre works for vector functions", "[integration][cuhre]")
 {
-  cubacpp::Cuhre_v alg;
+  cubacpp::Cuhre alg;
 
   SECTION("myvfunc")
   {
