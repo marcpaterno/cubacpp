@@ -1,8 +1,9 @@
 ## Multidimensional Integration in C++
 
 `cubacpp` provides a C++ binding for the excellent [CUBA](http://www.feynarts.de/cuba)
-library. `cubacpp` provides no new integration facilities. It merely provides a
-more convenient syntax for use of the CUBA integration routines, made possible
+library, and to a lesser extent, to the GSL integration library [GSL](https://www.gnu.org/software/gsl/manual/html_node/Numerical-Integration.html).
+`cubacpp` provides no new integration facilities. It merely provides a
+more convenient syntax for use of the CUBA (and GSL) integration routines, made possible
 by the features of the C++ programming language.
 
 ## Obtaining and building the software
@@ -43,6 +44,12 @@ to build the testing programs.
 ```bash
 $ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7)
 ```
+
+### Obtaining and building GSL
+
+**Coming soon**
+
+
 ## Using cubacpp
 
 The user interface of `cubacpp` consists of a few function templates,
@@ -60,12 +67,16 @@ integrand can be supplied as any C++ callable object:
    including an instance of `std::function`.
 3. A lambda expression.
 
-In each case, the supplied callable object must be callable with zero or more
-arguments of type `double`; thus the function arguments must either be `double`,
+In each case, the supplied callable object must be callable with one or more
+arguments of type `double` (`Cuhre` has the restriction that the function
+must have at least 2 function call arguments); thus the function arguments must either be `double`,
 or some other numeric type convertible to `double`. CUBA can calculate vector-valued
 integrals; to take advantage of this facility, the callable object is allowed to
 return either (one) `double`, or an `std::array<double, N>`, for any positive integral
-value of `N`.
+value of `N`, or an `std::vector<double>`. In this last case, it is critical that
+the function being integrated must return a vector of the same length on every
+call. This can not be verified by the compiler; it is up to the user to assure
+that this is the case.
 
 ### Using the function templates
 
