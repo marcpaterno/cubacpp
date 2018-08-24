@@ -10,7 +10,7 @@
 namespace cubacpp {
 
   template <typename F>
-  integration_results<detail::ncomp<F>()>
+  auto
   SuaveIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
@@ -23,16 +23,12 @@ namespace cubacpp {
   {
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
-    int nregions = 0;
-    long long neval = 0;
-    int fail = 0;
-    using function_return_type =
-      typename detail::integrand_traits<F>::function_return_type;
-    function_return_type val{};
-    function_return_type err{};
-    function_return_type prob{};
+
+    auto res = detail::default_construct(f);
+    auto [nc, pvals, perrs, pprobs] = detail::make_cuba_args(f, res);
+
     llSuave(detail::integrand_traits<F>::ndim,
-            detail::ncomp<F>(),
+            nc,
             igrand,
             (void*)&f,
             nvec,
@@ -47,13 +43,13 @@ namespace cubacpp {
             flatness,
             nullptr,
             nullptr,
-            &nregions,
-            &neval,
-            &fail,
-            (double*)&val,
-            (double*)&err,
-            (double*)&prob);
-    return {val, err, prob, neval, nregions, fail};
+            &res.nregions,
+            &res.neval,
+            &res.status,
+            pvals,
+            perrs,
+            pprobs);
+    return res;
   }
 
   struct Suave {
@@ -65,7 +61,7 @@ namespace cubacpp {
     double flatness = 25.0;
 
     template <typename F>
-    integration_results<detail::ncomp<F>()>
+    auto
     integrate(F const& f, double epsrel, double epsabs) const
     {
       return SuaveIntegrate(
