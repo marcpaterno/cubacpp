@@ -54,9 +54,8 @@ namespace cubacpp {
 
     std::size_t ncomp = detail::runtime_ncomp(f);
     // We have to make sure our vectors are of the right length...
-    results_type res = detail::default_construct(f);
-    // function_return_type err(ncomp);
-    // function_return_type prob(ncomp);
+    auto res = detail::default_construct(f);
+
     llCuhre(detail::integrand_traits<F>::ndim,
             ncomp,
             igrand,
@@ -73,9 +72,9 @@ namespace cubacpp {
             &res.nregions,
             &res.neval,
             &res.status,
-            res.value.data(),
-            res.error.data(),
-            res.prob.data());
+            (double*)res.value.data(),
+            (double*)res.error.data(),
+            (double*)res.prob.data());
     return res;
   }
 
@@ -91,8 +90,7 @@ namespace cubacpp {
   {
     using results_type =
       typename detail::integrand_traits<F>::integration_results_type;
-    using function_return_type =
-      typename detail::integrand_traits<F>::function_return_type;
+
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
     constexpr auto N = detail::integrand_traits<F>::ndim;
@@ -118,13 +116,9 @@ namespace cubacpp {
     }
     integrand_t igrand = detail::integrand<F>;
     constexpr int nvec = 1;
-    int nregions = 0;
-    long long neval = 0;
-    int fail = 0;
 
-    function_return_type val{};
-    function_return_type err{};
-    function_return_type prob{};
+    auto res = detail::default_construct(f);
+
     llCuhre(detail::integrand_traits<F>::ndim,
             detail::ncomp<F>(),
             igrand,
@@ -138,13 +132,13 @@ namespace cubacpp {
             key,
             nullptr,
             nullptr,
-            &nregions,
-            &neval,
-            &fail,
-            (double*)&val,
-            (double*)&err,
-            (double*)&prob);
-    return results_type(val, err, prob, neval, nregions, fail);
+            &res.nregions,
+            &res.neval,
+            &res.status,
+            (double*)&res.value,
+            (double*)&res.error,
+            (double*)&res.prob);
+    return res;
   }
 
   struct Cuhre {
