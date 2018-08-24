@@ -46,11 +46,8 @@ namespace cubacpp {
   {}
 
   integration_results_v::integration_results_v(std::size_t n)
-    : common_results()
-    , value(n)
-    , error(n)
-    , prob(n)
-    {}
+    : common_results(), value(n), error(n), prob(n)
+  {}
 
   std::ostream&
   operator<<(std::ostream& os, integration_results_v const& r)
