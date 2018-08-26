@@ -141,12 +141,12 @@ namespace cubacpp {
     QAG(double range_start = 0,
         double range_end = 1,
         int key = GSL_INTEG_GAUSS61,
-        std::size_t n = 10)
-      : GSLIntegrator(n)
+        std::size_t limit = 10)
+      : GSLIntegrator(limit)
       , range_start(range_start)
       , range_end(range_end)
       , key(key)
-      , limit(n)
+      , limit(limit)
     {}
 
     QAG&
@@ -176,8 +176,8 @@ namespace cubacpp {
     std::size_t nintervals;
 
   public:
-    CQUAD(std::size_t range_start = 0.0,
-          std::size_t range_end = 1.0,
+    CQUAD(double range_start = 0.0,
+          double range_end = 1.0,
           std::size_t n = 100)
       : wkspc(gsl_integration_cquad_workspace_alloc(n))
       , range_start(range_start)
