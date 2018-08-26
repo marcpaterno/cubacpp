@@ -5,7 +5,8 @@ CTestTestfile.cmake
 Makefile
 Testing/
 cmake_install.cmake
-tests
-toy_integrand_test
 integrand_test
+integrand_traits_test
 integration_test
+libtestmain.so
+toy_integrand_test
