@@ -47,15 +47,22 @@ $ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7)
 
 ### Obtaining and building GSL
 
-**Coming soon**
+The GSL interface has been tested with version 2.4, and will likely work with
+higher (and perhaps some lower) versions. It can be found
+[https://www.gnu.org/software/gsl/](here).
 
+On Ubuntu derivatives, GSL is available through the standard package manager:
+
+```bash
+$ sudo apt-get install libgsl-dev
+```
 
 ## Using cubacpp
 
 The user interface of `cubacpp` consists of a few function templates,
 and a few structs,
 one of each for
-each of the integration routines supplied by CUBA. 
+each of the integration routines supplied by CUBA and GSL.
 
 The simplest use of `cubacpp` is through the function templates.
 Each of the function
@@ -78,13 +85,52 @@ the function being integrated must return a vector of the same length on every
 call. This can not be verified by the compiler; it is up to the user to assure
 that this is the case.
 
+Since GSL integrators operate on functions of 1 input dimension, and one output
+dimension, the GSL wrappers will only work for callable objects which take
+a single double, and return a double (not `std::array` or `std::vector`).
+
 ### Using the function templates
 
 The detailed description of the CUBA integration routines are available
 at the [CUBA web site](http://www.feynarts.de/cuba). We describe here how the arguments of
 the CUBA functions are determined from the `cubacpp` call.
 
-#### Common arguments
+#### GSL Arguments
+
+Currently, `cubacpp` only wraps two GSL integrators -
+[https://www.gnu.org/software/gsl/doc/html/integration.html#qag-adaptive-integration](QAG) and
+[https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration](CQUAD).
+Both are general-purpose, adaptive, one dimensional integrators. Since the
+GSL algorithms integrate an explicit range, rather than the unit hypercube,
+these integrators take `range_start` and `range_end` explicit arguments.
+
+For instance,
+
+```cpp
+cubacpp::QAG qag(-10.0, 3.0);
+auto result = qag.integrate([](double x) { return x * x; },
+                            1e-5, 1e-18);
+```
+
+Will integrate the function `x^2` on the interval [-10, 3]. CQUAD may be
+initialized the same way.
+
+Since it may be desirable to use the same integrator for functions of different
+ranges, both QAG and CQUAD have a `with_range()` member function to change the
+range after-the-fact:
+
+```cpp
+auto square = [](double x) { return x * x; };
+auto res1 = qag.with_range(0, 12)
+               .integrate(square, 1e-5, 1e-18);
+auto res2 = qag.with_range(12, 40)
+               .integrate(square, 1e-5, 1e-18);
+```
+
+`res1` will hold the value of the integration from 0 to 12, and `res2` the
+value of the integration from 12 to 40.
+
+#### Common CUBA arguments
 
 These arguments are common to all the CUBA integration routines. Note that
 the `ll` versions (those using `long long int` arguments) 
