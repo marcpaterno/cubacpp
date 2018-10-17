@@ -33,23 +33,23 @@ namespace cubacpp {
     explicit integration_results_v(std::size_t n);
   };
 
-  integration_results_v::integration_results_v(std::vector<double> v,
-                                               std::vector<double> e,
-                                               std::vector<double> p,
-                                               long long neval,
-                                               int nreg,
-                                               int stat)
+  inline integration_results_v::integration_results_v(std::vector<double> v,
+                                                      std::vector<double> e,
+                                                      std::vector<double> p,
+                                                      long long neval,
+                                                      int nreg,
+                                                      int stat)
     : common_results(neval, nreg, stat)
     , value(std::move(v))
     , error(std::move(e))
     , prob(std::move(p))
   {}
 
-  integration_results_v::integration_results_v(std::size_t n)
+  inline integration_results_v::integration_results_v(std::size_t n)
     : common_results(), value(n), error(n), prob(n)
   {}
 
-  std::ostream&
+  inline std::ostream&
   operator<<(std::ostream& os, integration_results_v const& r)
   {
     os << "neval: " << r.neval << " nregions:" << r.nregions
@@ -60,6 +60,7 @@ namespace cubacpp {
     }
     return os;
   }
+
   // All integration functions in cubacpp return an object of type
   // integration_result. This object contains the output of the
   // underlying CUBA integration routine called.
@@ -113,7 +114,7 @@ namespace cubacpp {
     return os;
   }
 
-  std::ostream&
+  inline std::ostream&
   operator<<(std::ostream& os, integration_result const& r)
   {
     os << "neval: " << r.neval << " nregions: " << r.nregions

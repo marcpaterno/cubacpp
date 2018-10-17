@@ -57,7 +57,12 @@ namespace cubacpp {
     int retval =
       gsl_integration_qng(&igrand, a, b, epsabs, epsrel, &val, &err, &neval);
     // TODO: give sensible values for probability, neval, etc
-    return {val, err, 0.0, static_cast<long long>(neval), 0, retval == GSL_SUCCESS ? 0 : 1};
+    return {val,
+            err,
+            0.0,
+            static_cast<long long>(neval),
+            0,
+            retval == GSL_SUCCESS ? 0 : 1};
   }
 
   // QAG - Quadrature, Adaptive, General
@@ -111,7 +116,8 @@ namespace cubacpp {
     int retval = gsl_integration_cquad(
       &igrand, a, b, epsabs, epsrel, gsl_wkspc, &val, &err, &neval);
     // TODO: give sensible values for probability, neval, etc
-    return {val, err, 0.0, 0, static_cast<int>(neval), retval == GSL_SUCCESS ? 0 : 1};
+    return {
+      val, err, 0.0, 0, static_cast<int>(neval), retval == GSL_SUCCESS ? 0 : 1};
   }
 
   /* Unlike Cuba, the GSL integration routines integrate an explicit range
@@ -126,6 +132,7 @@ namespace cubacpp {
     {}
 
     // Helper member to ease changing integration ranges
+
     GSLIntegrator&
     with_range(double start, double end)
     {
