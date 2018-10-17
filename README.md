@@ -202,13 +202,15 @@ An interface to the Divonne algorithm is not yet implemented.
 
 ### Using the GSL function templates
 
-Currently, `cubacpp` only wraps two GSL integrators -
-[QAG](https://www.gnu.org/software/gsl/doc/html/integration.html#qag-adaptive-integration) and
+Currently, `cubacpp` only wraps three GSL integrators -
+[QNG](https://www.gnu.org/software/gsl/doc/html/integration.html#c.gsl_integration_qng),
+[QAG](https://www.gnu.org/software/gsl/doc/html/integration.html#qag-adaptive-integration), and
 [CQUAD](https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration).
-Both are general-purpose, adaptive, one dimensional integrators. Since the
-GSL algorithms integrate an explicit range, rather than the unit hypercube,
-these integrators take `range_start` and `range_end` constructor arguments.
-They default to 0 and 1, respectively, for consistency with CUBA.
+All are general-purpose one dimensional integrators, QAG and CQUAD are adaptive,
+while QNG is non-adaptive. Since the GSL algorithms integrate an explicit
+integration range, rather than assuming the unit hypercube, these integrators
+all take `range_start` and `range_end` constructor arguments. They default to
+0 and 1, respectively, for consistency with CUBA.
 
 For instance,
 

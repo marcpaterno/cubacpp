@@ -37,6 +37,33 @@ namespace cubacpp {
     }
   }
 
+  // QNG - Quadrature, Non-Adaptive, General
+  // Uses Gauss-Konrod rules to evaluate at a maximum of 81 points
+  template <class F>
+  integration_results<1>
+  QNGIntegrate(F const& f,
+               double a,
+               double b,
+               double epsrel,
+               double epsabs)
+  {
+    // If key was not specified, deduce the highest order we can use based on
+    // the dimensionality of the integrand.
+    auto igrand = detail::make_gsl_integrand<F>(&f);
+    double val, err;
+    std::size_t neval;
+    // Possible error codes:
+    //  GSL_EMAXITER
+    //  GSL_EROUND
+    //  GSL_ESING
+    //  GSL_EDIVERGE
+    //  GSL_EDOM
+    int retval = gsl_integration_qng(
+      &igrand, a, b, epsabs, epsrel, &val, &err, &neval);
+    // TODO: give sensible values for probability, neval, etc
+    return {val, err, 0.0, (long long) neval, 0, retval == GSL_SUCCESS ? 0 : 1};
+  }
+
   // QAG - Quadrature, Adaptive, General
   template <class F>
   integration_results<1>
@@ -91,42 +118,93 @@ namespace cubacpp {
     return {val, err, 0.0, 0, (int) neval, retval == GSL_SUCCESS ? 0 : 1};
   }
 
+  /* Unlike Cuba, the GSL integration routines integrate an explicit range
+   * (rather than across the unit hypercube). It will integrate from
+   * `range_start` to `range_end`.
+   */
   struct GSLIntegrator {
+    double range_start, range_end;
+
+    GSLIntegrator(double range_start, double range_end)
+      : range_start(range_start)
+      , range_end(range_end)
+    {}
+
+    // Helper member to ease changing integration ranges
+    GSLIntegrator&
+    with_range(double start, double end)
+    {
+      range_start = start;
+      range_end = end;
+      return *this;
+    }
+  };
+
+  struct GSLWorkspaceIntegrator : GSLIntegrator {
   protected:
     gsl_integration_workspace* wkspc;
-    size_t limit = 0;
 
   public:
-    GSLIntegrator(std::size_t n)
-      : wkspc(gsl_integration_workspace_alloc(n)), limit(n)
+    size_t limit = 0;
+
+    GSLWorkspaceIntegrator(double range_start, double range_end, std::size_t n)
+      : GSLIntegrator(range_start, range_end)
+      , wkspc(gsl_integration_workspace_alloc(n))
+      , limit(n)
     {}
 
-    GSLIntegrator(const GSLIntegrator& other) : GSLIntegrator(other.limit) {}
-
-    GSLIntegrator(GSLIntegrator&& other)
-      : wkspc(other.wkspc), limit(other.limit)
+    GSLWorkspaceIntegrator(const GSLWorkspaceIntegrator& other)
+      : GSLWorkspaceIntegrator(other.range_start, other.range_end, other.limit)
     {}
 
-    ~GSLIntegrator()
+    GSLWorkspaceIntegrator(GSLWorkspaceIntegrator&& other)
+      : GSLIntegrator(other.range_start, other.range_end)
+      , wkspc(other.wkspc), limit(other.limit)
+    {}
+
+    ~GSLWorkspaceIntegrator()
     {
       if (wkspc)
         gsl_integration_workspace_free(wkspc);
     }
   };
 
+  // QNG - Quadrature, Non-Adaptive, General
+  // See GSL docs:
+  // https://www.gnu.org/software/gsl/doc/html/integration.html#c.gsl_integration_qng
+  struct QNG : GSLIntegrator {
+    /* QNG will apply successive Gauss-Konrod rules of 10, 21, 43, or at most,
+     * 87 points. If the error does not converge at 87 points, the integration
+     * fails.
+     */
+    QNG(double range_start = 0,
+        double range_end = 1)
+      : GSLIntegrator(range_start, range_end)
+    {}
+
+    QNG&
+    with_range(double start, double end)
+    {
+      GSLIntegrator::with_range(start, end);
+      return *this;
+    }
+
+    template <class F>
+    integration_results<detail::ncomp<F>()>
+    integrate(F const& f, double epsrel, double epsabs) const
+    {
+      return QNGIntegrate(
+        f, range_start, range_end, epsrel, epsabs);
+    }
+  };
+
   // QAG - Quadrature, Adaptive, General
   // See GSL docs:
   // https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration
-  struct QAG : public GSLIntegrator {
-    double range_start, range_end;
+  struct QAG : public GSLWorkspaceIntegrator {
     int key = -1;
-    std::size_t limit;
 
-    /* Unlike Cuba, the GSL integration routines integrate an explicit range
-     * (rather than across the unit hypercube). It will integrate from
-     * `range_start` to `range_end`.
-     *
-     * The integration rule is determined by the value of key, which should be
+    /* The integration rule is determined by the value of key, which should be
      * chosen from the following symbolic names,
      *
      * GSL_INTEG_GAUSS15 (key = 1)
@@ -142,18 +220,14 @@ namespace cubacpp {
         double range_end = 1,
         int key = GSL_INTEG_GAUSS61,
         std::size_t limit = 10)
-      : GSLIntegrator(limit)
-      , range_start(range_start)
-      , range_end(range_end)
+      : GSLWorkspaceIntegrator(range_start, range_end, limit)
       , key(key)
-      , limit(limit)
     {}
 
     QAG&
     with_range(double start, double end)
     {
-      range_start = start;
-      range_end = end;
+      GSLIntegrator::with_range(start, end);
       return *this;
     }
 
@@ -169,19 +243,17 @@ namespace cubacpp {
   // CQUAD doubly-adaptive integration
   // See GSL docs:
   // https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration
-  struct CQUAD {
+  struct CQUAD : GSLIntegrator {
   protected:
     gsl_integration_cquad_workspace* wkspc;
-    double range_start, range_end;
     std::size_t nintervals;
 
   public:
     CQUAD(double range_start = 0.0,
           double range_end = 1.0,
           std::size_t n = 100)
-      : wkspc(gsl_integration_cquad_workspace_alloc(n))
-      , range_start(range_start)
-      , range_end(range_end)
+      : GSLIntegrator(range_start, range_end)
+      , wkspc(gsl_integration_cquad_workspace_alloc(n))
       , nintervals(n)
     {}
 
@@ -189,9 +261,8 @@ namespace cubacpp {
       : CQUAD(other.range_start, other.range_end, other.nintervals) {}
 
     CQUAD(CQUAD&& other)
-      : wkspc(other.wkspc)
-      , range_start(other.range_start)
-      , range_end(other.range_end)
+      : GSLIntegrator(other.range_start, other.range_end)
+      , wkspc(other.wkspc)
       , nintervals(other.nintervals)
     {}
 
@@ -204,8 +275,7 @@ namespace cubacpp {
     CQUAD&
     with_range(double start, double end)
     {
-      range_start = start;
-      range_end = end;
+      GSLIntegrator::with_range(start, end);
       return *this;
     }
 
