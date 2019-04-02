@@ -18,34 +18,22 @@ namespace std {
 
 namespace cubacpp::util {
 
-  template <typename F, typename ArgType, int Limit, typename... Args>
-  constexpr int
-  nargs_with_type_impl()
-  {
-    if constexpr (sizeof...(Args) == Limit) {
-      return -1;
-    } else if (std::is_invocable<F, Args...>::value) {
-      return sizeof...(Args);
-    } else {
-      return nargs_with_type_impl<F,
-                                  ArgType,
-                                  Limit,
-                                  ArgType,
-                                  Args...>(); // Add another argument
-    }
+  // Forward declaration for helper function.
+  namespace {
+    template <typename F, typename ArgType, int Limit, typename... Args>
+    constexpr int nargs_with_type_impl();
   }
 
+  // Return the number of arguments of type T, up to limit Limit, with which the
+  // callable type F can be invoked. The limit is provided in order to avoid
+  // excessive compilation times in the case that F can *not* be invoked with
+  // any number of arguments of type T (because, for example, it also takes some
+  // argument of a different type).
   template <typename F, typename T, int Limit = 30>
   constexpr int
   nargs_with_type()
   {
     return nargs_with_type_impl<F, T, Limit + 1>();
-  }
-
-  template <typename F>
-  constexpr int arity(F)
-  {
-    return nargs_with_type<F, double>();
   }
 
   template <typename F>
@@ -55,5 +43,30 @@ namespace cubacpp::util {
     return nargs_with_type<F, double>();
   }
 }
+
+// Helper function implementation.
+
+namespace cubacpp::util {
+  namespace {
+
+    template <typename F, typename ArgType, int Limit, typename... Args>
+    constexpr int
+    nargs_with_type_impl()
+    {
+      if constexpr (sizeof...(Args) == Limit) {
+        return -1;
+      } else if (std::is_invocable<F, Args...>::value) {
+        return sizeof...(Args);
+      } else {
+        return nargs_with_type_impl<F,
+                                    ArgType,
+                                    Limit,
+                                    ArgType,
+                                    Args...>(); // Add another argument
+      }
+    }
+
+  } // anonymous
+} // cubacpp::util
 
 #endif
