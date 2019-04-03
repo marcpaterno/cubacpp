@@ -3,6 +3,15 @@ target_include_directories(testmain
                            PUBLIC ${CMAKE_SOURCE_DIR}
                                   ${CMAKE_SOURCE_DIR}/externals)
 
+add_executable(integration_volume_test integration_volume.test.cc)
+target_link_libraries(integration_volume_test PRIVATE testmain ${CUBA_LIBRARIES})
+target_include_directories(integration_volume_test
+                           PRIVATE ${CMAKE_SOURCE_DIR}
+                                   ${CMAKE_SOURCE_DIR}/externals
+                                   ${CUBA_INCLUDE_DIR}
+                                   ${GSL_INCLUDE_DIR})
+add_test(integration_volume_test integration_volume_test)
+
 add_executable(integrand_traits_test integrand_traits.test.cc)
 target_link_libraries(integrand_traits_test PRIVATE testmain)
 target_include_directories(integrand_traits_test

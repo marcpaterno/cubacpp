@@ -6,6 +6,7 @@
 #include "cubacpp/integrand.hh"
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
+#include "cubacpp/integration_volume.hh"
 
 namespace cubacpp {
 
@@ -14,6 +15,8 @@ namespace cubacpp {
   CuhreIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
+                 IntegrationVolume<cubacpp::util::arity<F>()> =
+                   IntegrationVolume<cubacpp::util::arity<F>()>(),
                  int flags = 0,
                  long long mineval = 0,
                  long long maxeval = 50000,
@@ -84,7 +87,20 @@ namespace cubacpp {
     auto
     integrate(F const& f, double epsrel, double epsabs) const
     {
-      return CuhreIntegrate(f, epsrel, epsabs, flags, mineval, maxeval, key);
+      IntegrationVolume<cubacpp::util::arity<F>()> unitvolume;
+      return CuhreIntegrate(
+        f, epsrel, epsabs, unitvolume, flags, mineval, maxeval, key);
+    }
+
+    template <typename F>
+    auto
+    integrate(F const& f,
+              double epsrel,
+              double epsabs,
+              IntegrationVolume<cubacpp::util::arity<F>()> volume) const
+    {
+      return CuhreIntegrate(
+        f, epsrel, epsabs, volume, flags, mineval, maxeval, key);
     }
   };
 }
