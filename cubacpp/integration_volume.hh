@@ -4,20 +4,34 @@
 #include <algorithm>
 #include <array>
 #include <functional>
+#include <Eigen/Dense>
+
+
+template <std::size_t N>
+using narray = Eigen::Array<double, N, 1>;
+
+namespace range {
+  // Transform the elements of range 'a' and range 'b', using the function f,
+  // putting the results into 'c'.
+  // It is expected that 'c' is the same length as 'a', and that 'b' is not
+  // shorter than 'a'. The function 'f' must take one element from 'a', and
+  // one from 'b', to yield an object of the right type to assign into 'c'.
+  template <class A, class B, class C, class F>
+  void
+  transform(A const& a, B const& b, C& c, F&& f)
+  {
+    std::transform(
+      cbegin(a), cend(a), cbegin(b), begin(c), std::forward<F&&>(f));
+  }
+}
 
 namespace cubacpp {
-
-  template <class A, class B, class C, class F>
-    void transform(A const& a, B const& b, C& c, F&& f){
-      std::transform(cbegin(a), cend(a), cbegin(b),
-                     begin(c), std::forward<F&&>(f));
-    }
 
   // IntegrationVolume<N> describes the a hyper-rectangular volume of
   // integration in N dimensions.
   template <std::size_t N>
   class IntegrationVolume {
-    using array_t = std::array<double, N>;
+    using array_t = std::array<double, N>; //narray<N>;
     array_t lows_;
     array_t highs_;
     array_t ranges_;
@@ -36,15 +50,14 @@ namespace cubacpp {
   IntegrationVolume<N>::IntegrationVolume(array_t const& l, array_t const& h)
     : lows_{l}, highs_{h}, ranges_{}
   {
-//    auto subtract = [](double x, double y) { return x - y; };
-//    std::transform(
-//      cbegin(highs_), cend(highs_), cbegin(lows_), ranges_.begin(), subtract);
-//    // or do this
-//    cubacpp::transform(highs_, lows_, ranges_, subtract);
-//    // or do this
-    for (std::size_t i = 0; i != N; ++i) {
-      ranges_[i] = highs_[i] = lows_[i];
-    }
+    auto subtract = [](double x, double y) { return x - y; };
+    range::transform(highs_, lows_, ranges_, subtract);
+
+    // std::transform(cbegin(highs_), cend(highs_), cbegin(lows_),
+    // begin(ranges_), subtract);
+
+    //    for (std::size_t i = 0; i != N; ++i) {
+    //      ranges_[i] = highs_[i] = lows_[i];
   }
 
   template <std::size_t N>
@@ -72,7 +85,6 @@ namespace cubacpp {
     }
     return result;
   }
-
 }; // cubacpp
 
 #endif

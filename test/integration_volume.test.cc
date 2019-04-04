@@ -2,6 +2,7 @@
 #include "cubacpp/cubacpp.hh"
 #include "cubacpp/integration_volume.hh"
 
+
 // fracerr returns the absolute value of the fractional error.
 double
 fracerr(double actual, double expected)
