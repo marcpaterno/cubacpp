@@ -2,8 +2,10 @@
 #include "cubacpp/cubacpp.hh"
 #include "cubacpp/integration_volume.hh"
 
+using cubacpp::array;
 
 // fracerr returns the absolute value of the fractional error.
+inline
 double
 fracerr(double actual, double expected)
 {
@@ -56,8 +58,8 @@ TEST_CASE("non-default two-d volume")
   // WorkingPrecision -> 20]
   double answer = 329.88956430563866514;
   Integrand2D my_integrand;
-  std::array<double, 2> lows = {1.0, -7.0};
-  std::array<double, 2> highs = {5.0, 1.0};
+  array<2> lows = {1.0, -7.0};
+  array<2> highs = {5.0, 1.0};
   iv_for<Integrand2D> vol(lows, highs);
   auto res = cuhre.integrate(my_integrand, epsrel, epsabs, vol);
   CHECK(res.value == Approx(answer).epsilon(epsrel));

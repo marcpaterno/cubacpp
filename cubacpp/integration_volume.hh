@@ -1,14 +1,10 @@
 #ifndef CUBACPP_INTEGRATION_VOLUME_HH
 #define CUBACPP_INTEGRATION_VOLUME_HH
 
+#include "cubacpp/array.hh"
 #include <algorithm>
-#include <array>
 #include <functional>
-#include <Eigen/Dense>
-
-
-template <std::size_t N>
-using narray = Eigen::Array<double, N, 1>;
+#include <iterator>
 
 namespace range {
   // Transform the elements of range 'a' and range 'b', using the function f,
@@ -20,6 +16,7 @@ namespace range {
   void
   transform(A const& a, B const& b, C& c, F&& f)
   {
+    using namespace std;
     std::transform(
       cbegin(a), cend(a), cbegin(b), begin(c), std::forward<F&&>(f));
   }
@@ -31,7 +28,7 @@ namespace cubacpp {
   // integration in N dimensions.
   template <std::size_t N>
   class IntegrationVolume {
-    using array_t = std::array<double, N>; //narray<N>;
+    using array_t = array<N>;
     array_t lows_;
     array_t highs_;
     array_t ranges_;
@@ -48,17 +45,8 @@ namespace cubacpp {
 
   template <std::size_t N>
   IntegrationVolume<N>::IntegrationVolume(array_t const& l, array_t const& h)
-    : lows_{l}, highs_{h}, ranges_{}
-  {
-    auto subtract = [](double x, double y) { return x - y; };
-    range::transform(highs_, lows_, ranges_, subtract);
-
-    // std::transform(cbegin(highs_), cend(highs_), cbegin(lows_),
-    // begin(ranges_), subtract);
-
-    //    for (std::size_t i = 0; i != N; ++i) {
-    //      ranges_[i] = highs_[i] = lows_[i];
-  }
+    : lows_{l}, highs_{h}, ranges_{h - l}
+  {}
 
   template <std::size_t N>
   IntegrationVolume<N>::IntegrationVolume() : lows_{}, highs_{}, ranges_{}
@@ -75,10 +63,10 @@ namespace cubacpp {
   }
 
   template <std::size_t N>
-  std::array<double, N>
-  IntegrationVolume<N>::transform(std::array<double, N> const& in) const
+  typename IntegrationVolume<N>::array_t
+  IntegrationVolume<N>::transform(array_t const& in) const
   {
-    std::array<double, N> result;
+    array_t result;
 #pragma omp simd
     for (std::size_t i = 0; i != N; ++i) {
       result[i] = ranges_[i] * in[i] + lows_[i];
