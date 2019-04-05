@@ -3,9 +3,8 @@
 
 #include <gsl/gsl_errno.h>
 #include <gsl/gsl_integration.h>
+#include <gsl/gsl_math.h> // for gsl_function
 
-#include "cubacpp/arity.hh"
-#include "cubacpp/integrand.hh"
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
 
@@ -15,7 +14,7 @@ namespace cubacpp {
     // function will help that
     template <class F>
     double
-    gsl_integrand(double x, void* params)
+    cuba_gsl_integrand(double x, void* params)
     {
       F* f = reinterpret_cast<F*>(params);
       return (*f)(x);
@@ -29,9 +28,10 @@ namespace cubacpp {
       static_assert(fn::ndim == 1, "GSL Integrals only support 1D");
       static_assert(
         std::is_same<typename fn::function_return_type, double>::value,
-        "GSL Integrals only support scalar functions returing double");
+        "GSL Integrals only support scalar functions returning double");
       gsl_function out;
-      out.function = static_cast<double (*)(double, void*)>(gsl_integrand<F>);
+      out.function =
+        static_cast<double (*)(double, void*)>(cuba_gsl_integrand<F>);
       out.params = const_cast<void*>(reinterpret_cast<void const*>(f));
       return out;
     }
@@ -192,7 +192,7 @@ namespace cubacpp {
     }
 
     template <class F>
-    integration_results<detail::ncomp<F>()>
+    integration_results<1>
     integrate(F const& f, double epsrel, double epsabs) const
     {
       return QNGIntegrate(f, range_start, range_end, epsrel, epsabs);
@@ -232,7 +232,7 @@ namespace cubacpp {
     }
 
     template <class F>
-    integration_results<detail::ncomp<F>()>
+    integration_results<1>
     integrate(F const& f, double epsrel, double epsabs) const
     {
       return QAGIntegrate(
@@ -279,7 +279,7 @@ namespace cubacpp {
     }
 
     template <class F>
-    integration_results<detail::ncomp<F>()>
+    integration_results<1>
     integrate(F const& f, double epsrel, double epsabs) const
     {
       return CQUADIntegrate(f, wkspc, range_start, range_end, epsrel, epsabs);
