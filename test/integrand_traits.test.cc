@@ -132,8 +132,6 @@ TEST_CASE("vector functions")
     static_assert(itraits1::ndim == 2UL);
     static_assert(is_same_v<itraits1::function_return_type, vector<double>>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
-    // TODO: This doesn't work -- we need to use the object ff, not just its
-    // type, because we need to invoke it to get the size of the vector!
     auto ires = default_construct(ff);
     REQUIRE(ires.value.size() == 10UL);
     REQUIRE(ires.error.size() == 10UL);

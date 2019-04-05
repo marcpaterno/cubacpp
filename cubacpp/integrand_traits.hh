@@ -46,7 +46,7 @@ namespace cubacpp {
     //
     // The nested type 'function_return_type' reports the return
     // type of the call. Expected types are 'double', or 'std::array<double, N>'
-    // for any positive integral N.
+    // for any positive integral N, or std::vector<double>.
     //
     // The nested type 'integration_results_type' reports the type returned from
     // integrating this integrand.
@@ -55,7 +55,7 @@ namespace cubacpp {
     // to the wrapped function.
     template <typename F>
     struct integrand_traits {
-      static constexpr auto ndim = cubacpp::util::arity<F>();
+      static constexpr int ndim = cubacpp::util::arity<F>();
 
       using function_return_type =
         decltype(std::apply(std::declval<F>(), std::array<double, ndim>()));
