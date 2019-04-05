@@ -15,14 +15,13 @@ namespace cubacpp {
   CuhreIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
-                 IntegrationVolume<cubacpp::util::arity<F>()> =
-                   IntegrationVolume<cubacpp::util::arity<F>()>(),
+                 IntegrationVolume<cubacpp::util::arity<F>()> /* vol */ = {},
                  int flags = 0,
                  long long mineval = 0,
                  long long maxeval = 50000,
                  int key = -1)
   {
-    using results_type =
+    using results_t =
       typename detail::integrand_traits<F>::integration_results_type;
 
     // If key was not specified, deduce the highest order we can use based on
@@ -44,7 +43,7 @@ namespace cubacpp {
       }
     }
     if (key != 7 && key != 9 && key != 11 && key != 13) {
-      results_type res;
+      results_t res;
       res.status = -2;
       return res;
     }
