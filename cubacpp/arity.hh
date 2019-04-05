@@ -18,10 +18,13 @@ namespace std {
 
 namespace cubacpp::util {
 
-  // Forward declaration for helper function.
+  // Forward declaration for helper functions.
   namespace {
     template <typename F, typename ArgType, int Limit, typename... Args>
     constexpr int nargs_with_type_impl();
+
+    template <typename F, typename T, int Limit = 30>
+    constexpr int nargs_with_type();
   }
 
   // Return the number of arguments of type T, up to limit Limit, with which the
@@ -29,13 +32,6 @@ namespace cubacpp::util {
   // excessive compilation times in the case that F can *not* be invoked with
   // any number of arguments of type T (because, for example, it also takes some
   // argument of a different type).
-  template <typename F, typename T, int Limit = 30>
-  constexpr int
-  nargs_with_type()
-  {
-    return nargs_with_type_impl<F, T, Limit + 1>();
-  }
-
   template <typename F>
   constexpr int
   arity()
@@ -44,10 +40,16 @@ namespace cubacpp::util {
   }
 }
 
-// Helper function implementation.
+// Helper function implementations below
 
 namespace cubacpp::util {
   namespace {
+    template <typename F, typename T, int Limit>
+    constexpr int
+    nargs_with_type()
+    {
+      return nargs_with_type_impl<F, T, Limit + 1>();
+    }
 
     template <typename F, typename ArgType, int Limit, typename... Args>
     constexpr int
