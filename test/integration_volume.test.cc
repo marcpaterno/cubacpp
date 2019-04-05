@@ -25,7 +25,7 @@ public:
 };
 
 template <class F>
-using iv_for = cubacpp::IntegrationVolume<cubacpp::util::arity<F>()> ;
+using iv_for = cubacpp::IntegrationVolume<cubacpp::arity<F>()> ;
 
 TEST_CASE("default two-d volume")
 {

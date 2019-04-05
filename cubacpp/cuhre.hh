@@ -15,7 +15,7 @@ namespace cubacpp {
   CuhreIntegrate(F const& f,
                  double epsrel,
                  double epsabs,
-                 IntegrationVolume<cubacpp::util::arity<F>()> /* vol */ = {},
+                 IntegrationVolume<cubacpp::arity<F>()> /* vol */ = {},
                  int flags = 0,
                  long long mineval = 0,
                  long long maxeval = 50000,
@@ -86,7 +86,7 @@ namespace cubacpp {
     auto
     integrate(F const& f, double epsrel, double epsabs) const
     {
-      IntegrationVolume<cubacpp::util::arity<F>()> unitvolume;
+      IntegrationVolume<cubacpp::arity<F>()> unitvolume;
       return CuhreIntegrate(
         f, epsrel, epsabs, unitvolume, flags, mineval, maxeval, key);
     }
@@ -96,7 +96,7 @@ namespace cubacpp {
     integrate(F const& f,
               double epsrel,
               double epsabs,
-              IntegrationVolume<cubacpp::util::arity<F>()> volume) const
+              IntegrationVolume<cubacpp::arity<F>()> volume) const
     {
       return CuhreIntegrate(
         f, epsrel, epsabs, volume, flags, mineval, maxeval, key);

@@ -17,9 +17,9 @@ namespace cubacpp {
     template <typename F>
     int integrand(int const*, double const*, int const*, double* f, void*);
 
-    // integration_results_type_for<T>::type is the return type for integration
-    // routines when integrating a function with return type T. No general case
-    // is supplied; there are only specializations.
+    // integration_results_type_for<T>::type is the return type for
+    // integration routines when integrating a function with return type T. No
+    // general case is supplied; there are only specializations.
     template <typename>
     struct integration_results_type_for;
 
@@ -45,17 +45,17 @@ namespace cubacpp {
     // calculated).
     //
     // The nested type 'function_return_type' reports the return
-    // type of the call. Expected types are 'double', or 'std::array<double, N>'
-    // for any positive integral N, or std::vector<double>.
+    // type of the call. Expected types are 'double', or 'std::array<double,
+    // N>' for any positive integral N, or std::vector<double>.
     //
-    // The nested type 'integration_results_type' reports the type returned from
-    // integrating this integrand.
+    // The nested type 'integration_results_type' reports the type returned
+    // from integrating this integrand.
     //
-    // The nested type 'arg_type' reports the array typed used to pass arguments
-    // to the wrapped function.
+    // The nested type 'arg_type' reports the array typed used to pass
+    // arguments to the wrapped function.
     template <typename F>
     struct integrand_traits {
-      static constexpr int ndim = cubacpp::util::arity<F>();
+      static constexpr int ndim = cubacpp::arity<F>();
 
       using function_return_type =
         decltype(std::apply(std::declval<F>(), std::array<double, ndim>()));

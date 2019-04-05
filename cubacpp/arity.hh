@@ -16,16 +16,17 @@ namespace std {
 #endif
 #endif
 
-namespace cubacpp::util {
+namespace cubacpp {
+  namespace detail {
 
-  // Forward declaration for helper functions.
-  namespace {
+    // Forward declaration for helper functions.
     template <typename F, typename ArgType, int Limit, typename... Args>
     constexpr int nargs_with_type_impl();
 
     template <typename F, typename T, int Limit = 30>
     constexpr int nargs_with_type();
-  }
+
+  } // detail
 
   // Return the number of arguments of type T, up to limit Limit, with which the
   // callable type F can be invoked. The limit is provided in order to avoid
@@ -36,39 +37,37 @@ namespace cubacpp::util {
   constexpr int
   arity()
   {
-    return nargs_with_type<F, double>();
+    return detail::nargs_with_type<F, double>();
   }
 }
 
 // Helper function implementations below
 
-namespace cubacpp::util {
-  namespace {
-    template <typename F, typename T, int Limit>
-    constexpr int
-    nargs_with_type()
-    {
-      return nargs_with_type_impl<F, T, Limit + 1>();
-    }
+namespace cubacpp::detail {
+  template <typename F, typename T, int Limit>
+  constexpr int
+  nargs_with_type()
+  {
+    return nargs_with_type_impl<F, T, Limit + 1>();
+  }
 
-    template <typename F, typename ArgType, int Limit, typename... Args>
-    constexpr int
-    nargs_with_type_impl()
-    {
-      if constexpr (sizeof...(Args) == Limit) {
-        return -1;
-      } else if (std::is_invocable<F, Args...>::value) {
-        return sizeof...(Args);
-      } else {
-        return nargs_with_type_impl<F,
-                                    ArgType,
-                                    Limit,
-                                    ArgType,
-                                    Args...>(); // Add another argument
-      }
+  template <typename F, typename ArgType, int Limit, typename... Args>
+  constexpr int
+  nargs_with_type_impl()
+  {
+    if constexpr (sizeof...(Args) == Limit) {
+      return -1;
+    } else if (std::is_invocable<F, Args...>::value) {
+      return sizeof...(Args);
+    } else {
+      return nargs_with_type_impl<F,
+                                  ArgType,
+                                  Limit,
+                                  ArgType,
+                                  Args...>(); // Add another argument
     }
+  }
 
-  } // anonymous
-} // cubacpp::util
+} // cubacpp::detail
 
 #endif
