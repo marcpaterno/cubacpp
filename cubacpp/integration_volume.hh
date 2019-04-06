@@ -6,22 +6,6 @@
 #include <functional>
 #include <iterator>
 
-namespace range {
-  // Transform the elements of range 'a' and range 'b', using the function f,
-  // putting the results into 'c'.
-  // It is expected that 'c' is the same length as 'a', and that 'b' is not
-  // shorter than 'a'. The function 'f' must take one element from 'a', and
-  // one from 'b', to yield an object of the right type to assign into 'c'.
-  template <class A, class B, class C, class F>
-  void
-  transform(A const& a, B const& b, C& c, F&& f)
-  {
-    using namespace std;
-    std::transform(
-      cbegin(a), cend(a), cbegin(b), begin(c), std::forward<F&&>(f));
-  }
-}
-
 namespace cubacpp {
 
   // IntegrationVolume<N> describes the a hyper-rectangular volume of
