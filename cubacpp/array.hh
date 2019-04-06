@@ -3,9 +3,9 @@
 
 #include "Eigen/Dense"
 
-namespace cubacpp
-{
-  template <std::size_t N> using array = Eigen::Array<double, N, 1>;
+namespace cubacpp {
+  template <std::size_t N>
+  using array = Eigen::Array<double, N, 1>;
 }
 
 #endif
