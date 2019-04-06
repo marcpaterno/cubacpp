@@ -3,7 +3,7 @@
 
 #include "cuba.h"
 #include "cubacpp/arity.hh"
-#include "cubacpp/integrand.hh"
+#include "cubacpp/cuba_wrapped_integrand.hh"
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
 #include "cubacpp/integration_volume.hh"
@@ -37,7 +37,7 @@ namespace cubacpp {
 
   template <typename F>
   auto
-  CuhreIntegrate(F const& f,
+  CuhreIntegrate(F const& user_function,
                  double epsrel,
                  double epsabs,
                  IntegrationVolume<cubacpp::arity<F>()> /* vol */ = {},
@@ -57,15 +57,18 @@ namespace cubacpp {
     if (!maybe_key)
       return results_t{};
 
-    integrand_t igrand = detail::integrand<F>;
+    // rescaled_function is the function that will be called by CUHRE.
+    // It will always be given argument values within the unit hypercube.
+    integrand_t rescaled_function = detail::cuba_wrapped_integrand<F>;
     constexpr int nvec = 1;
-    auto res = detail::default_construct(f);
-    auto [nc, pvals, perrs, pprobs] = detail::make_cuba_args(f, res);
+    auto res = detail::default_construct(user_function);
+    auto [nc, pvals, perrs, pprobs] =
+      detail::make_cuba_args(user_function, res);
 
     llCuhre(detail::integrand_traits<F>::ndim,
             nc,
-            igrand,
-            (void*)&f,
+            rescaled_function,
+            (void*)&user_function,
             nvec,
             epsrel,
             epsabs,

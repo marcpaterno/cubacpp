@@ -26,12 +26,6 @@ namespace cubacpp {
       F f,
       RES& result);
 
-    // The function template integrand is to be used, in conjunction with a
-    // user-supplied class F, to provide the C-function to be passed to one of
-    // the CUBA library's integration routines.
-    template <typename F>
-    int integrand(int const*, double const*, int const*, double* f, void*);
-
     // The following names should not be used outside this header.
     namespace integration_traits_private {
 

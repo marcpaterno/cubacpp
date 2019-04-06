@@ -3,7 +3,7 @@
 
 #include "cuba.h"
 #include "cubacpp/arity.hh"
-#include "cubacpp/integrand.hh"
+#include "cubacpp/cuba_wrapped_integrand.hh"
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
 
@@ -21,7 +21,7 @@ namespace cubacpp {
                  long long nmin = 2,
                  double flatness = 25)
   {
-    integrand_t igrand = detail::integrand<F>;
+    integrand_t igrand = detail::cuba_wrapped_integrand<F>;
     constexpr int nvec = 1;
 
     auto res = detail::default_construct(f);

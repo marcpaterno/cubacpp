@@ -1,5 +1,5 @@
-#ifndef CUBACPP_INTEGRAND_HH
-#define CUBACPP_INTEGRAND_HH
+#ifndef CUBACPP_CUBA_WRAPPED_INTEGRAND_HH
+#define CUBACPP_CUBA_WRAPPED_INTEGRAND_HH
 
 #include "cubacpp/integrand_traits.hh"
 #include <array>
@@ -20,13 +20,15 @@ namespace cubacpp::detail {
     return res;
   }
 
+  // cuba_wrapped_integrand<F> is a free function with a signature that is
+  // expected by the CUBA integration routines.
   template <typename F>
   int
-  integrand(int const* ndim,
-            double const x[],
-            [[maybe_unused]] int const* ncomp,
-            double f[],
-            void* obj)
+  cuba_wrapped_integrand(int const* ndim,
+                         const double* x,
+                         [[maybe_unused]] int const* ncomp,
+                         double* f,
+                         void* obj)
   {
     // N is the number of arguments the function F expects.
     constexpr auto N = integrand_traits<F>::ndim;
