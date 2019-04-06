@@ -10,12 +10,14 @@ namespace cubacpp {
 
   // All integration functions in cubacpp return an object of one of two types.
   // When integrating a function that has a fixed-size return value (e.g.
-  // 'double' or 'std::arary<double, 3>', the type integration_results<N> is
+  // 'double' or 'std::arary<double, 3>'), the type integration_results<N> is
   // used. When integrating a function that has a return type of std::vector<T>,
   // the type integration_results_v is used.
-
-  // integration_results_v is used for returning integration results
-  // for integrands that return std::vector.
+  // integration_results<1> is specialed to contain the value, error estimate,
+  // and "probability" for the result as 'double'; for N != 1,
+  // integration_results<N> contains an std::array of values for these
+  // quantities. The specialization is provided not to save space (it
+  // doesn't) but to provide more convenient notation for the common case.
 
   struct integration_results_v : public common_results {
     std::vector<double> value;
@@ -61,9 +63,6 @@ namespace cubacpp {
     return os;
   }
 
-  // All integration functions in cubacpp return an object of type
-  // integration_result. This object contains the output of the
-  // underlying CUBA integration routine called.
   template <std::size_t N>
   struct integration_results : public common_results {
     std::array<double, N> value;
