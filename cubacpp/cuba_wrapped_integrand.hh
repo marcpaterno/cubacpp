@@ -24,15 +24,15 @@ namespace cubacpp::detail {
   // expected by the CUBA integration routines.
   template <typename F>
   int
-  cuba_wrapped_integrand(int const* ndim,
+  cuba_wrapped_integrand(int const* reported_dimensions,
                          const double* x,
                          [[maybe_unused]] int const* ncomp,
                          double* f,
                          void* obj)
   {
     // N is the number of arguments the function F expects.
-    constexpr auto N = integrand_traits<F>::ndim;
-    if (*ndim != N)
+    constexpr int N = integrand_traits<F>::ndim;
+    if (*reported_dimensions != N)
       return -999;
     F const* const fcn = reinterpret_cast<F const*>(obj);
 
