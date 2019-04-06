@@ -61,7 +61,7 @@ namespace cubacpp {
     // It will always be given argument values within the unit hypercube.
     integrand_t rescaled_function = detail::cuba_wrapped_integrand<F>;
     constexpr int nvec = 1;
-    auto res = detail::default_construct(user_function);
+    auto res = detail::default_integration_results(user_function);
     auto [nc, pvals, perrs, pprobs] =
       detail::make_cuba_args(user_function, res);
 

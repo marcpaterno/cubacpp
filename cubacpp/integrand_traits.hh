@@ -99,14 +99,14 @@ namespace cubacpp {
 
     template <typename F>
     static typename integrand_traits<F>::integration_results_type
-    default_construct([[maybe_unused]] F f)
+    default_integration_results([[maybe_unused]] F f)
     {
-      using rtype = typename integrand_traits<F>::integration_results_type;
-      using ftype = typename integrand_traits<F>::function_return_type;
-      if constexpr (std::is_same_v<ftype, std::vector<double>>) {
-        return rtype(integration_traits_private::runtime_ncomp(f));
+      using irtype = typename integrand_traits<F>::integration_results_type;
+      using frtype = typename integrand_traits<F>::function_return_type;
+      if constexpr (std::is_same_v<frtype, std::vector<double>>) {
+        return irtype(integration_traits_private::runtime_ncomp(f));
       } else {
-        return rtype{};
+        return irtype{};
       }
     }
 

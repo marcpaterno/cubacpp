@@ -24,7 +24,7 @@ namespace cubacpp {
     integrand_t igrand = detail::cuba_wrapped_integrand<F>;
     constexpr int nvec = 1;
 
-    auto res = detail::default_construct(f);
+    auto res = detail::default_integration_results(f);
     auto [nc, pvals, perrs, pprobs] = detail::make_cuba_args(f, res);
     res.nregions = -1;
 

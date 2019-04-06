@@ -9,7 +9,7 @@
 using cubacpp::integration_result;
 using cubacpp::integration_results;
 using cubacpp::integration_results_v;
-using cubacpp::detail::default_construct;
+using cubacpp::detail::default_integration_results;
 using cubacpp::detail::integrand_traits;
 using std::is_same_v;
 using std::vector;
@@ -43,21 +43,21 @@ TEST_CASE("scalar functions")
     static_assert(is_same_v<itraits1::function_return_type, double>);
     static_assert(is_same_v<itraits1::arg_type, darray<1>>);
     static_assert(
-      is_same_v<decltype(default_construct(f1)), integration_result>);
+      is_same_v<decltype(default_integration_results(f1)), integration_result>);
 
     using itraits2 = integrand_traits<decltype(f2)>;
     static_assert(itraits2::ndim == 2UL);
     static_assert(is_same_v<itraits2::function_return_type, double>);
     static_assert(is_same_v<itraits2::arg_type, darray<2>>);
     static_assert(
-      is_same_v<decltype(default_construct(f2)), integration_result>);
+      is_same_v<decltype(default_integration_results(f2)), integration_result>);
 
     using itraits3 = integrand_traits<decltype(f3)>;
     static_assert(itraits3::ndim == 3UL);
     static_assert(is_same_v<itraits3::function_return_type, double>);
     static_assert(is_same_v<itraits3::arg_type, darray<3>>);
     static_assert(
-      is_same_v<decltype(default_construct(f3)), integration_result>);
+      is_same_v<decltype(default_integration_results(f3)), integration_result>);
   }
 
   SECTION("callable object")
@@ -76,7 +76,7 @@ TEST_CASE("scalar functions")
     static_assert(is_same_v<itraits1::arg_type, darray<4>>);
     SF4 f;
     static_assert(
-      is_same_v<decltype(default_construct(f)), integration_result>);
+      is_same_v<decltype(default_integration_results(f)), integration_result>);
   }
 }
 
@@ -95,7 +95,7 @@ TEST_CASE("array functions")
     static_assert(is_same_v<itraits1::function_return_type, arry>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
     static_assert(
-      is_same_v<decltype(default_construct(g2)), integration_results<7UL>>);
+      is_same_v<decltype(default_integration_results(g2)), integration_results<7UL>>);
   }
 
   SECTION("callable object")
@@ -114,7 +114,7 @@ TEST_CASE("array functions")
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
     A10SF2 f;
     static_assert(
-      is_same_v<decltype(default_construct(f)), integration_results<10UL>>);
+      is_same_v<decltype(default_integration_results(f)), integration_results<10UL>>);
   };
 }
 
@@ -132,13 +132,13 @@ TEST_CASE("vector functions")
     static_assert(itraits1::ndim == 2UL);
     static_assert(is_same_v<itraits1::function_return_type, vector<double>>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
-    auto ires = default_construct(ff);
+    auto ires = default_integration_results(ff);
     REQUIRE(ires.value.size() == 10UL);
     REQUIRE(ires.error.size() == 10UL);
     REQUIRE(ires.prob.size() == 10UL);
 
     static_assert(
-      is_same_v<decltype(default_construct(ff)), integration_results_v>);
+      is_same_v<decltype(default_integration_results(ff)), integration_results_v>);
   }
   SECTION("callable object")
   {
@@ -155,6 +155,6 @@ TEST_CASE("vector functions")
     static_assert(is_same_v<itraits1::arg_type, darray<4>>);
     V5SF4 f;
     static_assert(
-      is_same_v<decltype(default_construct(f)), integration_results_v>);
+      is_same_v<decltype(default_integration_results(f)), integration_results_v>);
   }
 }
