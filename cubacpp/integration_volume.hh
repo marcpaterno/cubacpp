@@ -19,11 +19,16 @@ namespace cubacpp {
     double jacobian_;
 
   public:
+    // The default integration volume is the unit hypercube.
     IntegrationVolume();
 
+    // Create an integration volume in which the i'th variable ranges from
+    // 'lows[i]' to 'highs[i]'. For each i, lows[i] must be less than highs[i].
     IntegrationVolume(array_t const& lows, array_t const& highs);
 
+    // The jacobian of the transformation is the volume of the hyperrectangle.
     double jacobian() const;
+
     array_t transform(array_t const& in) const;
   };
 
@@ -57,6 +62,17 @@ namespace cubacpp {
     }
     return result;
   }
-}; // cubacpp
+
+  // for calculating the type of the integration volume suitable for use
+  // with a callable object of type F.
+  template <typename F>
+  struct integration_volume_for {
+    using type = IntegrationVolume<arity<F>()>;
+  };
+
+  // helper type, to reduce typing.
+  template <typename F>
+  using integration_volume_for_t = typename integration_volume_for<F>::type;
+} // cubacpp
 
 #endif
