@@ -11,3 +11,4 @@ rules.ninja
 .idea/
 Makefile
 cubacpp.cbp
+*.pdf

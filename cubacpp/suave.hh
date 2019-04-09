@@ -11,9 +11,10 @@ namespace cubacpp {
 
   template <typename F>
   auto
-  SuaveIntegrate(F const& f,
+  SuaveIntegrate(F const& user_function,
                  double epsrel,
                  double epsabs,
+                 integration_volume_for_t<F> vol = {},
                  int flags = 0,
                  long long mineval = 0,
                  long long maxeval = 50000,
@@ -21,16 +22,22 @@ namespace cubacpp {
                  long long nmin = 2,
                  double flatness = 25)
   {
-    integrand_t igrand = detail::cuba_wrapped_integrand<F>;
+    using results_t =
+      typename detail::integrand_traits<F>::integration_results_type;
+
+    constexpr int N = detail::integrand_traits<F>::ndim;
+
+    integrand_t rescaled_function = detail::cuba_wrapped_integrand<F>;
+    detail::definite_integral adapt(&user_function, &vol);
     constexpr int nvec = 1;
+    results_t res = detail::default_integration_results(user_function);
+    auto [nc, pvals, perrs, pprobs] =
+      detail::make_cuba_args(user_function, res);
 
-    auto res = detail::default_integration_results(f);
-    auto [nc, pvals, perrs, pprobs] = detail::make_cuba_args(f, res);
-
-    llSuave(detail::integrand_traits<F>::ndim,
+    llSuave(N,
             nc,
-            igrand,
-            (void*)&f,
+            rescaled_function,
+            (void*)&adapt,
             nvec,
             epsrel,
             epsabs,
@@ -62,10 +69,38 @@ namespace cubacpp {
 
     template <typename F>
     auto
-    integrate(F const& f, double epsrel, double epsabs) const
+    integrate(F const& user_function, double epsrel, double epsabs) const
     {
-      return SuaveIntegrate(
-        f, epsrel, epsabs, flags, mineval, maxeval, nnew, nmin, flatness);
+      integration_volume_for_t<F> unitvolume;
+      return SuaveIntegrate(user_function,
+                            epsrel,
+                            epsabs,
+                            unitvolume,
+                            flags,
+                            mineval,
+                            maxeval,
+                            nnew,
+                            nmin,
+                            flatness);
+    }
+
+    template <typename F>
+    auto
+    integrate(F const& user_function,
+              double epsrel,
+              double epsabs,
+              integration_volume_for_t<F> volume) const
+    {
+      return SuaveIntegrate(user_function,
+                            epsrel,
+                            epsabs,
+                            volume,
+                            flags,
+                            mineval,
+                            maxeval,
+                            nnew,
+                            nmin,
+                            flatness);
     }
   };
 }

@@ -3,6 +3,7 @@
 
 #include "cubacpp/array.hh"
 #include <algorithm>
+#include <array>
 #include <functional>
 #include <iterator>
 
@@ -14,7 +15,6 @@ namespace cubacpp {
   class IntegrationVolume {
     using array_t = array<N>;
     array_t lows_;
-    array_t highs_;
     array_t ranges_;
     double jacobian_;
 
@@ -29,18 +29,19 @@ namespace cubacpp {
     // The jacobian of the transformation is the volume of the hyperrectangle.
     double jacobian() const;
 
-    array_t transform(array_t const& in) const;
+    std::array<double, N> transform(std::array<double, N> const& in) const;
   };
 
   template <std::size_t N>
   IntegrationVolume<N>::IntegrationVolume(array_t const& l, array_t const& h)
-    : lows_{l}, highs_{h}, ranges_{h - l}
+    : lows_{l}, ranges_{h - l}, jacobian_(ranges_.matrix().prod())
   {}
 
   template <std::size_t N>
-  IntegrationVolume<N>::IntegrationVolume() : lows_{}, highs_{}, ranges_{}
+  IntegrationVolume<N>::IntegrationVolume() : lows_{}, ranges_{}, jacobian_(1)
   {
-    lows_.fill(1.0);
+    // TODO: Find how Eigen can create these arrays more elegantly.
+    lows_.fill(0.0);
     ranges_.fill(1.0);
   }
 
@@ -52,11 +53,10 @@ namespace cubacpp {
   }
 
   template <std::size_t N>
-  typename IntegrationVolume<N>::array_t
-  IntegrationVolume<N>::transform(array_t const& in) const
+  std::array<double, N>
+  IntegrationVolume<N>::transform(std::array<double, N> const& in) const
   {
-    array_t result;
-#pragma omp simd
+    std::array<double, N> result;
     for (std::size_t i = 0; i != N; ++i) {
       result[i] = ranges_[i] * in[i] + lows_[i];
     }

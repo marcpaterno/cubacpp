@@ -16,7 +16,7 @@ send me pull requests.
 ### Obtaining  and building CUBA
 
 To use `cubacpp`, you must have a copy of the CUBA software, available from
-<http://www.feynarts.de/cuba>. The directory `scripts` contains a script for
+<http://www.feynarts.de/cuba>. The directory `scripts` (in this repository) contains a script for
 downloading and building CUBA into a dynamic library on a Linux system. This is
 the way CUBA is used in the projects in which I participate. You may need to
 adjust the variable settings in the script. Building CUBA requires only a
@@ -33,6 +33,16 @@ On Ubuntu derivatives, GSL is available through the standard package manager:
 ```bash
 $ sudo apt-get install libgsl-dev
 ```
+
+On Fedora, GSL is available through the standard
+package manager:
+
+```bash
+$ sudo dnf install gsl-devel
+```
+
+On older Linux distributions, is may be necessary to download and build GSL yourself.
+Building GSL requires only a C compiler, compliant with the C89 standard.
 
 ### Building cubacpp
 
@@ -62,7 +72,9 @@ $ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7)
 The user interface of `cubacpp` consists of a few function templates,
 and a few structs,
 one of each for
-each of the integration routines supplied by CUBA and GSL.
+each of the wrapped integration routines.
+Note that not all of the routines supplied by CUBA and GSL are wrapped;
+pull requests will be welcome!
 
 The simplest use of `cubacpp` is through the function templates.
 Each of the function
@@ -73,6 +85,7 @@ integrand can be supplied as any C++ callable object:
 2. An object of a class that supplies a function call operator (`operator()`),
    including an instance of `std::function`.
 3. A lambda expression.
+4. For the CUBA integration routines, a volume of integration.
 
 In each case, the supplied callable object must be callable with one or more
 arguments of type `double` (`Cuhre` has the restriction that the function
@@ -82,11 +95,12 @@ integrals; to take advantage of this facility, the callable object is allowed to
 return either (one) `double`, or an `std::array<double, N>`, for any positive integral
 value of `N`, or an `std::vector<double>`. In this last case, it is critical that
 the function being integrated must return a vector of the same length on every
-call. This can not be verified by the compiler; it is up to the user to assure
+call. This can not be verified by the compiler; it is up to the user to ensure
 that this is the case.
 
-Since GSL integrators operate on functions of 1 input dimension, and one output
-dimension, the GSL wrappers will only work for callable objects which take
+Since GSL integrators operate on functions of one dimension,
+and can not handle vector-valued functions,
+the GSL wrappers will only work for callable objects which take
 a single double, and return a double (not `std::array` or `std::vector`).
 
 ### Using the CUBA function templates
@@ -94,6 +108,15 @@ a single double, and return a double (not `std::array` or `std::vector`).
 The detailed description of the CUBA integration routines are available
 at the [CUBA web site](http://www.feynarts.de/cuba). We describe here how the arguments of
 the CUBA functions are determined from the `cubacpp` call.
+
+The CUBA algorithms integrate the supplied integrand over the unit hypercube.
+The CUBA manual notes that a simple transformation of variables
+allows for other volumes of integration.
+In order to make the handling of other volumes of integration easier,
+each of the `cubacpp` wrappers for CUBA routines accepts an integration volume,
+which defaults to the unit hypercube.
+The `cubacpp` integration functions handle the transformation of variables automatically.
+
 
 #### Common CUBA arguments
 
@@ -199,6 +222,7 @@ of the CUBA documentation.
 #### Divonne-specific arguments
 
 An interface to the Divonne algorithm is not yet implemented.
+A pull request would be welcome!
 
 ### Using the GSL function templates
 
@@ -272,6 +296,7 @@ passing the function to be integrated, and the values of `epsrel` and `epsabs`.
 Because the main use case for `cubacpp` is in an MPI environment, use of CUBA's
 facilities for forking multiple processes to speed calculations is problematic.
 I recommend that users call `cubacores(0, 0)` before executing any `cubacpp`
+integration.
  
 ## Special notes for users of CosmoSIS
 

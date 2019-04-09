@@ -94,8 +94,8 @@ TEST_CASE("array functions")
     static_assert(itraits1::ndim == 2UL);
     static_assert(is_same_v<itraits1::function_return_type, arry>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
-    static_assert(
-      is_same_v<decltype(default_integration_results(g2)), integration_results<7UL>>);
+    static_assert(is_same_v<decltype(default_integration_results(g2)),
+                            integration_results<7UL>>);
   }
 
   SECTION("callable object")
@@ -113,8 +113,8 @@ TEST_CASE("array functions")
     static_assert(is_same_v<itraits1::function_return_type, arry>);
     static_assert(is_same_v<itraits1::arg_type, darray<2>>);
     A10SF2 f;
-    static_assert(
-      is_same_v<decltype(default_integration_results(f)), integration_results<10UL>>);
+    static_assert(is_same_v<decltype(default_integration_results(f)),
+                            integration_results<10UL>>);
   };
 }
 
@@ -137,8 +137,8 @@ TEST_CASE("vector functions")
     REQUIRE(ires.error.size() == 10UL);
     REQUIRE(ires.prob.size() == 10UL);
 
-    static_assert(
-      is_same_v<decltype(default_integration_results(ff)), integration_results_v>);
+    static_assert(is_same_v<decltype(default_integration_results(ff)),
+                            integration_results_v>);
   }
   SECTION("callable object")
   {
@@ -154,7 +154,7 @@ TEST_CASE("vector functions")
     static_assert(is_same_v<itraits1::function_return_type, vector<double>>);
     static_assert(is_same_v<itraits1::arg_type, darray<4>>);
     V5SF4 f;
-    static_assert(
-      is_same_v<decltype(default_integration_results(f)), integration_results_v>);
+    static_assert(is_same_v<decltype(default_integration_results(f)),
+                            integration_results_v>);
   }
 }

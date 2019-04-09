@@ -7,19 +7,19 @@
 #include <cmath>
 #include <iostream>
 
-// MyFunc is an example of a user-defined function to be integrated. It to be
-// written as either a class or a struct. It must have const member function
-// operator(), the function call operator, which takes one or more doubles (or
-// types that can be converted to doubles).
-
 double constexpr pi = 0x1.921fb54442d18p+1;
-double sf6integral = 4.14199; // From Mathematica 11.2 NIntegrate to 6 figures.
+double scalar_free_function_6integral =
+  4.14199; // From Mathematica 11.2 NIntegrate to 6 figures.
 double constexpr epsrel = 1.e-3;
 double constexpr epsabs = 1.e-12;
 
-class MyFunc {
+// StatefulScalarFunction is an example of a user-defined function to be
+// integrated. Such a function is to be written as either a class or a struct.
+// It must have const member function operator(), the function call operator,
+// which takes one or more doubles (or types that can be converted to doubles).
+class StatefulScalarFunction {
 public:
-  explicit MyFunc(double mul) : multiplier(mul){};
+  explicit StatefulScalarFunction(double mul) : multiplier(mul){};
 
   double
   operator()(double x, double y) const
@@ -33,50 +33,57 @@ private:
 
 // Scalar-valued free function of one argument.
 inline double
-sf1(double x)
+scalar_free_function_1(double x)
 {
   auto sinx = std::sin(pi * x);
   return sinx * sinx;
 }
-double constexpr sf1res = 0.5;
+double constexpr scalar_free_function_1res = 0.5;
 
 // Scalar-valued free function of two arguments.
 inline double
-sf2(double x, double y)
+scalar_free_function_2(double x, double y)
 {
   return 3. * x * y * (x + y);
 };
-double constexpr sf2res = 1.0;
+double constexpr scalar_free_function_2res = 1.0;
 
-// v4f2 is an example vector-valued function of two arguments.
+// Array-valued function of two arguments.
 inline std::array<double, 4>
-v4f2(double x, double y)
+array_free_function(double x, double y)
 {
   double const f1 = x + y;
   double const f2 = x * f1;
   double const f3 = y * f1;
   return {{f1, f2, f3, f1}};
 }
-std::array<double, 4> constexpr v4f2res{{1, 7. / 12., 7. / 12., 1.}};
+std::array<double, 4> constexpr array_free_functionres{
+  {1, 7. / 12., 7. / 12., 1.}};
 
-class MyVFunc {
+class StatefulVectorFunction {
 public:
   std::vector<double>
   operator()(double x, double y) const
   {
-    auto val = v4f2(x, y);
+    auto val = array_free_function(x, y);
     return {val.cbegin(), val.cend()};
   }
 };
 
-// sf6 is an example vector-valued function of 6 arguments.
+// scalar_free_function_6 is an example vector-valued function of 6 arguments.
 inline double
-sf6(double u, double v, double w, double x, double y, double z)
+scalar_free_function_6(double u,
+                       double v,
+                       double w,
+                       double x,
+                       double y,
+                       double z)
 {
   return 44 * (std::sin(pi * u * v) / u) * x * y * std::pow(w, y) *
          std::sin(pi * z * z);
 }
-double sf6res = 4.14199; // From Mathematica 11.2 NIntegrate to 6 figures.
+double scalar_free_function_6res =
+  4.14199; // From Mathematica 11.2 NIntegrate to 6 figures.
 
 // fracerr returns the absolute value of the fractional error.
 double
@@ -91,14 +98,14 @@ TEST_CASE("cuhre works for vector functions", "[integration][cuhre]")
 
   SECTION("myvfunc")
   {
-    MyVFunc ff;
+    StatefulVectorFunction ff;
     cubacpp::integration_results_v res = alg.integrate(ff, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
     for (std::size_t i = 0; i != 4; ++i) {
-      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], array_free_functionres[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
@@ -107,39 +114,39 @@ TEST_CASE("cuhre works for vector functions", "[integration][cuhre]")
 TEST_CASE("cuhre works", "[integration][cuhre]")
 {
   cubacpp::Cuhre alg;
-  SECTION("sf2")
+  SECTION("scalar_free_function_2")
   {
-    auto res = alg.integrate(sf2, epsrel, epsabs);
-    CHECK(res.value == Approx(sf2res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf2res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_2, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_2res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_2res) < epsrel);
     CHECK(res.neval < 10000);
     CHECK(res.status == 0);
   }
-  SECTION("v4f2")
+  SECTION("array_free_function")
   {
-    auto res = alg.integrate(v4f2, epsrel, epsabs);
+    auto res = alg.integrate(array_free_function, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
     for (std::size_t i = 0; i != 4; ++i) {
-      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], array_free_functionres[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
   SECTION("myfunc")
   {
-    MyFunc ff{3.0};
+    StatefulScalarFunction ff{3.0};
     auto res = alg.integrate(ff, epsrel, epsabs);
     CHECK(res.value == Approx(1.0).epsilon(epsrel));
     CHECK(fracerr(res.value, 1.) < epsrel);
     CHECK(res.status == 0);
   }
-  SECTION("sf6")
+  SECTION("scalar_free_function_6")
   {
-    auto res = alg.integrate(sf6, epsrel, epsabs);
-    CHECK(res.value == Approx(sf6res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf6res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_6, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_6res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_6res) < epsrel);
     CHECK(res.status == 0);
   }
 }
@@ -150,7 +157,7 @@ TEST_CASE("vegas works for vector functions", "[integration][vegas]")
 
   SECTION("myvfunc")
   {
-    MyVFunc ff;
+    StatefulVectorFunction ff;
     alg.maxeval = 200 * 1000; // value tweaked to reach convergence
     cubacpp::integration_results_v res = alg.integrate(ff, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
@@ -158,7 +165,7 @@ TEST_CASE("vegas works for vector functions", "[integration][vegas]")
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
     for (std::size_t i = 0; i != 4; ++i) {
-      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], array_free_functionres[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
@@ -167,60 +174,60 @@ TEST_CASE("vegas works for vector functions", "[integration][vegas]")
 TEST_CASE("vegas works", "[integration][vegas]")
 {
   cubacpp::Vegas alg;
-  SECTION("sf1")
+  SECTION("scalar_free_function_1")
   {
-    auto res = alg.integrate(sf1, epsrel, epsabs);
-    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf1res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_1, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_1res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_1res) < epsrel);
     CHECK(res.status == 0);
   }
-  SECTION("sf2")
+  SECTION("scalar_free_function_2")
   {
     alg.maxeval = 50 * 1000;
-    auto res = alg.integrate(sf2, epsrel, epsabs);
-    CHECK(res.value == Approx(sf2res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf2res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_2, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_2res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_2res) < epsrel);
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
   }
-  SECTION("v4f2")
+  SECTION("array_free_function")
   {
     alg.maxeval = 200 * 1000;
-    auto res = alg.integrate(v4f2, epsrel, epsabs);
+    auto res = alg.integrate(array_free_function, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     for (std::size_t i = 0; i != 3; ++i) {
-      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], array_free_functionres[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
   SECTION("myfunc")
   {
     alg.maxeval = 50 * 1000;
-    MyFunc ff{3.0};
+    StatefulScalarFunction ff{3.0};
     auto res = alg.integrate(ff, epsrel, epsabs);
     CHECK(res.value == Approx(1.0).epsilon(epsrel));
     CHECK(fracerr(res.value, 1) < epsrel);
     CHECK(res.status == 0);
   }
-  SECTION("sf6")
+  SECTION("scalar_free_function_6")
   {
     alg.maxeval = 100 * 1000;
-    auto res = alg.integrate(sf6, epsrel, epsabs);
-    CHECK(res.value == Approx(sf6res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf6res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_6, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_6res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_6res) < epsrel);
     CHECK(res.status == 0);
   }
 }
-
+//
 TEST_CASE("suave works for vector functions", "[integration][suave]")
 {
   cubacpp::Suave alg;
-
+  //
   SECTION("myvfunc")
   {
-    MyVFunc ff;
+    StatefulVectorFunction ff;
     alg.maxeval = 200 * 1000; // value tweaked to reach convergence
     cubacpp::integration_results_v res = alg.integrate(ff, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
@@ -228,58 +235,58 @@ TEST_CASE("suave works for vector functions", "[integration][suave]")
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[3] == Approx(1.0).epsilon(epsrel));
     for (std::size_t i = 0; i != 4; ++i) {
-      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], array_free_functionres[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
 }
-
+//
 TEST_CASE("suave works", "[integration][suave]")
 {
   cubacpp::Suave alg;
-  SECTION("sf1")
+  SECTION("scalar_free_function_1")
   {
-    auto res = alg.integrate(sf1, epsrel, epsabs);
-    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf1res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_1, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_1res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_1res) < epsrel);
     CHECK(res.status == 0);
   }
-  SECTION("sf2")
+  SECTION("scalar_free_function_2")
   {
     alg.maxeval = 50 * 1000;
-    auto res = alg.integrate(sf2, epsrel, epsabs);
-    CHECK(res.value == Approx(sf2res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf2res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_2, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_2res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_2res) < epsrel);
     CHECK(res.neval < 15000);
     CHECK(res.status == 0);
   }
-  SECTION("v4f2")
+  SECTION("array_free_function")
   {
     alg.maxeval = 50 * 1000;
-    auto res = alg.integrate(v4f2, epsrel, epsabs);
+    auto res = alg.integrate(array_free_function, epsrel, epsabs);
     CHECK(res.value[0] == Approx(1.0).epsilon(epsrel));
     CHECK(res.value[1] == Approx(7. / 12.).epsilon(epsrel));
     CHECK(res.value[2] == Approx(7. / 12.).epsilon(epsrel));
     for (std::size_t i = 0; i != 3; ++i) {
-      CHECK(fracerr(res.value[i], v4f2res[i]) < epsrel);
+      CHECK(fracerr(res.value[i], array_free_functionres[i]) < epsrel);
     }
     CHECK(res.status == 0);
   }
   SECTION("myfunc")
   {
     alg.maxeval = 50 * 1000;
-    MyFunc ff{3.0};
+    StatefulScalarFunction ff{3.0};
     auto res = alg.integrate(ff, epsrel, epsabs);
     CHECK(res.value == Approx(1.0).epsilon(epsrel));
     CHECK(fracerr(res.value, 1.) < epsrel);
     CHECK(res.status == 0);
   }
-  SECTION("sf6")
+  SECTION("scalar_free_function_6")
   {
     alg.maxeval = 100 * 1000;
-    auto res = alg.integrate(sf6, epsrel, epsabs);
-    CHECK(res.value == Approx(sf6res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf6res) < epsrel);
+    auto res = alg.integrate(scalar_free_function_6, epsrel, epsabs);
+    CHECK(res.value == Approx(scalar_free_function_6res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_6res) < epsrel);
     CHECK(res.status == 0);
   }
 }
@@ -287,12 +294,12 @@ TEST_CASE("suave works", "[integration][suave]")
 TEST_CASE("qng works", "[integration][qng]")
 {
   cubacpp::QNG qng;
-  SECTION("sf1")
+  SECTION("scalar_free_function_1")
   {
-    auto res = qng.integrate(sf1, epsrel, epsabs);
+    auto res = qng.integrate(scalar_free_function_1, epsrel, epsabs);
     CHECK(res.status == 0);
-    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf1res) < epsrel);
+    CHECK(res.value == Approx(scalar_free_function_1res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_1res) < epsrel);
   }
   SECTION("linear")
   {
@@ -349,12 +356,12 @@ TEST_CASE("qng works", "[integration][qng]")
 TEST_CASE("qag works", "[integration][qag]")
 {
   cubacpp::QAG qag(0.0, 1.0, GSL_INTEG_GAUSS61, 20);
-  SECTION("sf1")
+  SECTION("scalar_free_function_1")
   {
-    auto res = qag.integrate(sf1, epsrel, epsabs);
+    auto res = qag.integrate(scalar_free_function_1, epsrel, epsabs);
     CHECK(res.status == 0);
-    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf1res) < epsrel);
+    CHECK(res.value == Approx(scalar_free_function_1res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_1res) < epsrel);
   }
   SECTION("linear")
   {
@@ -411,12 +418,12 @@ TEST_CASE("qag works", "[integration][qag]")
 TEST_CASE("cquad works", "[integration][cquad]")
 {
   cubacpp::CQUAD cquad;
-  SECTION("sf1")
+  SECTION("scalar_free_function_1")
   {
-    auto res = cquad.integrate(sf1, epsrel, epsabs);
+    auto res = cquad.integrate(scalar_free_function_1, epsrel, epsabs);
     CHECK(res.status == 0);
-    CHECK(res.value == Approx(sf1res).epsilon(epsrel));
-    CHECK(fracerr(res.value, sf1res) < epsrel);
+    CHECK(res.value == Approx(scalar_free_function_1res).epsilon(epsrel));
+    CHECK(fracerr(res.value, scalar_free_function_1res) < epsrel);
   }
   SECTION("linear")
   {

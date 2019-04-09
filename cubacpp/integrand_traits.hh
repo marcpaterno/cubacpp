@@ -110,6 +110,10 @@ namespace cubacpp {
       }
     }
 
+    // make_cuba_args<F,R> returns a tuple of values that are to passed to the
+    // CUBA integration routines. The pointers are CUBA's output arguments;
+    // the addresses returned are the addresses in the object 'result', which is
+    // to be returned by the cubacpp integration function.
     template <typename F, typename RES>
     std::tuple<std::size_t, double*, double*, double*>
     make_cuba_args(F f, RES& result)

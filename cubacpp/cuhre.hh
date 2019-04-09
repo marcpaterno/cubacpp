@@ -40,7 +40,7 @@ namespace cubacpp {
   CuhreIntegrate(F const& user_function,
                  double epsrel,
                  double epsabs,
-                 integration_volume_for_t<F> /* vol */ = {},
+                 integration_volume_for_t<F> vol = {},
                  int flags = 0,
                  long long mineval = 0,
                  long long maxeval = 50000,
@@ -49,9 +49,9 @@ namespace cubacpp {
     using results_t =
       typename detail::integrand_traits<F>::integration_results_type;
 
+    constexpr int N = detail::integrand_traits<F>::ndim;
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
-    constexpr auto N = detail::integrand_traits<F>::ndim;
     static_assert(N >= 2, "Integrand dimension must be two or more");
     auto maybe_key = cuhre_private::adjust_key(key, N);
     if (!maybe_key)
@@ -60,15 +60,16 @@ namespace cubacpp {
     // rescaled_function is the function that will be called by CUHRE.
     // It will always be given argument values within the unit hypercube.
     integrand_t rescaled_function = detail::cuba_wrapped_integrand<F>;
+    detail::definite_integral adapt(&user_function, &vol);
     constexpr int nvec = 1;
-    auto res = detail::default_integration_results(user_function);
+    results_t res = detail::default_integration_results(user_function);
     auto [nc, pvals, perrs, pprobs] =
       detail::make_cuba_args(user_function, res);
 
-    llCuhre(detail::integrand_traits<F>::ndim,
+    llCuhre(N,
             nc,
             rescaled_function,
-            (void*)&user_function,
+            (void*)&adapt,
             nvec,
             epsrel,
             epsabs,
@@ -95,22 +96,28 @@ namespace cubacpp {
 
     template <typename F>
     auto
-    integrate(F const& f, double epsrel, double epsabs) const
+    integrate(F const& user_function, double epsrel, double epsabs) const
     {
       integration_volume_for_t<F> unitvolume;
-      return CuhreIntegrate(
-        f, epsrel, epsabs, unitvolume, flags, mineval, maxeval, key);
+      return CuhreIntegrate(user_function,
+                            epsrel,
+                            epsabs,
+                            unitvolume,
+                            flags,
+                            mineval,
+                            maxeval,
+                            key);
     }
 
     template <typename F>
     auto
-    integrate(F const& f,
+    integrate(F const& user_function,
               double epsrel,
               double epsabs,
               integration_volume_for_t<F> volume) const
     {
       return CuhreIntegrate(
-        f, epsrel, epsabs, volume, flags, mineval, maxeval, key);
+        user_function, epsrel, epsabs, volume, flags, mineval, maxeval, key);
     }
   };
 }
