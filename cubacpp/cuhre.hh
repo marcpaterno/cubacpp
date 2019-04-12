@@ -13,6 +13,7 @@ namespace cubacpp {
 
   namespace cuhre_private {
     // Adjust the user-supplied 'key' to one of the values allowed by CUHRE.
+    inline
     std::optional<int>
     adjust_key(int key, int N)
     {
