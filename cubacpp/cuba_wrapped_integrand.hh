@@ -32,7 +32,7 @@ namespace cubacpp::detail {
   // call to the integration routine.
   template <typename F>
   struct definite_integral {
-    F* uf = nullptr;  // not F const*, to support C-style functions.
+    F* uf = nullptr; // not F const*, to support C-style functions.
     integration_volume_for_t<F> const* pvol = nullptr;
 
     // We define this constructor so that definite_integral will have the

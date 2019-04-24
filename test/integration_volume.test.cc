@@ -189,8 +189,4 @@ TEST_CASE("non-default two-d volume")
     CHECK(fracerr(res.value, answer) < epsrel);
     CHECK(res.status == 0);
   }
-
-
-
-
 }
