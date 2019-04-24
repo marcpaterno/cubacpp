@@ -1,13 +1,25 @@
 #ifndef CUBACPP_INTEGRATION_VOLUME_HH
 #define CUBACPP_INTEGRATION_VOLUME_HH
 
+#include "cubacpp/arity.hh"
 #include "cubacpp/array.hh"
-#include <algorithm>
+
 #include <array>
 #include <functional>
 #include <iterator>
+#include <ostream>
 
 namespace cubacpp {
+  // Forward declaration of class template, needed for friend declarations.
+  template <std::size_t N>
+  class IntegrationVolume;
+
+  // Declaration (but not definition) of friend function templates for
+  // IntegrationVolume<N>.
+  template <std::size_t N>
+  std::ostream& operator<<(std::ostream&, IntegrationVolume<N> const&);
+  template <std::size_t N>
+  bool operator==(IntegrationVolume<N> const&, IntegrationVolume<N> const&);
 
   // IntegrationVolume<N> describes the a hyper-rectangular volume of
   // integration in N dimensions.
@@ -30,7 +42,35 @@ namespace cubacpp {
     double jacobian() const;
 
     std::array<double, N> transform(std::array<double, N> const& in) const;
+
+    // friend declarations for this N.
+    friend std::ostream& operator<<<>(std::ostream& os,
+                                      IntegrationVolume const& iv);
+    friend bool operator==
+      <>(IntegrationVolume const& a, IntegrationVolume const& b);
   };
+
+  template <std::size_t N>
+  std::ostream&
+  operator<<(std::ostream& os, IntegrationVolume<N> const& iv)
+  {
+    os << "lows: ";
+    for (int i = 0; i != N; ++i)
+      os << iv.lows_[i] << ' ';
+    os << "\nranges: ";
+    for (int i = 0; i != N; ++i)
+      os << iv.ranges_[i] << ' ';
+    os << "\njacobian: " << iv.jacobian_ << '\n';
+    return os;
+  }
+
+  template <std::size_t N>
+  bool
+  operator==(IntegrationVolume<N> const& a, IntegrationVolume<N> const& b)
+  {
+    return a.jacobian_ == b.jacobian_ && a.lows_ == b.lows_ &&
+           a.ranges_ == b.ranges_;
+  }
 
   template <std::size_t N>
   IntegrationVolume<N>::IntegrationVolume(array_t const& l, array_t const& h)
