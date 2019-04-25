@@ -46,10 +46,9 @@ namespace cubacpp {
                  long long maxeval = 50000,
                  int key = -1)
   {
-    using results_t =
-      typename detail::integrand_traits<F>::integration_results_type;
+    using results_t = typename integrand_traits<F>::integration_results_type;
 
-    constexpr int N = detail::integrand_traits<F>::ndim;
+    constexpr int N = integrand_traits<F>::ndim;
     // If key was not specified, deduce the highest order we can use based on
     // the dimensionality of the integrand.
     static_assert(N >= 2, "Integrand dimension must be two or more");

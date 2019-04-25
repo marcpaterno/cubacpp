@@ -23,10 +23,9 @@ namespace cubacpp {
                  long long nincrease = 500,
                  long long nbatch = 1000)
   {
-    using results_t =
-      typename detail::integrand_traits<F>::integration_results_type;
+    using results_t = typename integrand_traits<F>::integration_results_type;
 
-    constexpr int N = detail::integrand_traits<F>::ndim;
+    constexpr int N = integrand_traits<F>::ndim;
 
     integrand_t rescaled_function = detail::cuba_wrapped_integrand<F>;
     detail::definite_integral adapt(&user_function, &vol);

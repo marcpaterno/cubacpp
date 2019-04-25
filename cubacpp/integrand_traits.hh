@@ -9,17 +9,11 @@
 
 namespace cubacpp {
 
+  // Forward declarations.
+  template <typename F>
+  struct integrand_traits;
+
   namespace detail {
-
-    // Forward declarations.
-
-    template <typename F>
-    struct integrand_traits;
-
-    template <typename F>
-    static
-      typename integrand_traits<F>::integration_results_type default_construct(
-        F /* f */);
 
     template <typename F, typename RES>
     std::tuple<std::size_t, double*, double*, double*> make_cuba_args(
@@ -67,35 +61,38 @@ namespace cubacpp {
       };
 
     }
+  }
 
-    // integrand_traits<F> provides information about the callable type
-    // F.
-    // The static data member 'ndim' reports the number of arguments
-    // of the callable object (the dimensionality of the integral to be
-    // calculated).
-    //
-    // The nested type 'function_return_type' reports the return
-    // type of the call. Expected types are 'double', or 'std::array<double,
-    // N>' for any positive integral N, or std::vector<double>.
-    //
-    // The nested type 'integration_results_type' reports the type returned
-    // from integrating this integrand.
-    //
-    // The nested type 'arg_type' reports the array typed used to pass
-    // arguments to the wrapped function.
-    template <typename F>
-    struct integrand_traits {
-      static constexpr int ndim = arity<F>();
+  // integrand_traits<F> provides information about the callable type
+  // F.
+  // The static data member 'ndim' reports the number of arguments
+  // of the callable object (the dimensionality of the integral to be
+  // calculated).
+  //
+  // The nested type 'function_return_type' reports the return
+  // type of the call. Expected types are 'double', or 'std::array<double,
+  // N>' for any positive integral N, or std::vector<double>.
+  //
+  // The nested type 'integration_results_type' reports the type returned
+  // from integrating this integrand.
+  //
+  // The nested type 'arg_type' reports the array typed used to pass
+  // arguments to the wrapped function.
+  template <typename F>
+  struct integrand_traits {
+    static constexpr int ndim = arity<F>();
 
-      using function_return_type =
-        decltype(std::apply(std::declval<F>(), std::array<double, ndim>()));
+    using function_return_type =
+      decltype(std::apply(std::declval<F>(), std::array<double, ndim>()));
 
-      using integration_results_type =
-        typename detail::integration_traits_private::
-          integration_results_type_for<function_return_type>::type;
+    using integration_results_type =
+      typename detail::integration_traits_private::integration_results_type_for<
+        function_return_type>::type;
 
-      using arg_type = std::array<double, ndim>;
-    };
+    using arg_type = std::array<double, ndim>;
+  };
+
+  namespace detail {
 
     template <typename F>
     static typename integrand_traits<F>::integration_results_type
@@ -118,15 +115,16 @@ namespace cubacpp {
     std::tuple<std::size_t, double*, double*, double*>
     make_cuba_args(F f, RES& result)
     {
-      if constexpr (std::is_same_v<typename detail::integrand_traits<decltype(
+      if constexpr (std::is_same_v<typename integrand_traits<decltype(
                                      f)>::function_return_type,
                                    std::vector<double>>) {
-        return std::make_tuple(integration_traits_private::runtime_ncomp(f),
-                               result.value.data(),
-                               result.error.data(),
-                               result.prob.data());
+        return std::make_tuple(
+          detail::integration_traits_private::runtime_ncomp(f),
+          result.value.data(),
+          result.error.data(),
+          result.prob.data());
       } else {
-        return std::make_tuple(integration_traits_private::ncomp<F>(),
+        return std::make_tuple(detail::integration_traits_private::ncomp<F>(),
                                (double*)&result.value,
                                (double*)&result.error,
                                (double*)&result.prob);

@@ -69,7 +69,7 @@ namespace cubacpp {
   operator==(IntegrationVolume<N> const& a, IntegrationVolume<N> const& b)
   {
     return (a.jacobian_ == b.jacobian_) &&
-           (a.lows_.matrix() == b.lows_.matrix())  &&
+           (a.lows_.matrix() == b.lows_.matrix()) &&
            (a.ranges_.matrix() == b.ranges_.matrix());
   }
 
