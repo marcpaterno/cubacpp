@@ -6,11 +6,11 @@
 #include <type_traits>
 #include <vector>
 
+using cubacpp::integrand_traits;
 using cubacpp::integration_result;
 using cubacpp::integration_results;
 using cubacpp::integration_results_v;
 using cubacpp::detail::default_integration_results;
-using cubacpp::integrand_traits;
 using std::is_same_v;
 using std::vector;
 
