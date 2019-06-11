@@ -64,7 +64,7 @@ CUBA installed under $HOME, the following command would create a `Makefile`
 to build the testing programs.
 
 ```bash
-$ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7)
+$ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7) <path-to-CMakeLists.txt-file>
 ```
 
 ## Using cubacpp
