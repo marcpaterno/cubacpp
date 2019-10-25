@@ -22,6 +22,13 @@ the way CUBA is used in the projects in which I participate. You may need to
 adjust the variable settings in the script. Building CUBA requires only a
 C compiler, compliant with the C89 standard.
 
+Under macOS, you can install CUBA using Homebrew:
+```bash
+$ brew install cuba
+```
+While this installs a static library version of CUBA,
+on macOS this library is compatible with use in dynamic libraries.
+
 ### Obtaining and building GSL
 
 The GSL interface has been tested with version 2.4, and will likely work with
@@ -64,7 +71,7 @@ CUBA installed under $HOME, the following command would create a `Makefile`
 to build the testing programs.
 
 ```bash
-$ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7) <path-to-CMakeLists.txt-file>
+$ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7) -DCMAKE_BUILD_TYPE=Release  <path-to-CMakeLists.txt-file>
 ```
 
 ## Using cubacpp
@@ -226,12 +233,17 @@ A pull request would be welcome!
 
 ### Using the GSL function templates
 
-Currently, `cubacpp` only wraps three GSL integrators -
+Currently, `cubacpp` only wraps four GSL integrators -
 [QNG](https://www.gnu.org/software/gsl/doc/html/integration.html#c.gsl_integration_qng),
-[QAG](https://www.gnu.org/software/gsl/doc/html/integration.html#qag-adaptive-integration), and
-[CQUAD](https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration).
-All are general-purpose one dimensional integrators, QAG and CQUAD are adaptive,
-while QNG is non-adaptive. Since the GSL algorithms integrate an explicit
+[QAG](https://www.gnu.org/software/gsl/doc/html/integration.html#qag-adaptive-integration),
+[CQUAD](https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration), and
+[QAWF](https://www.gnu.org/software/gsl/doc/html/integration.html#qawf-adaptive-integration-for-fourier-integrals).
+
+The first three are general-purpose one dimensional integrators.
+The fourth, QAWF, is described futher below.
+
+QAG and CQUAD are adaptive,
+while QNG is non-adaptive. Since these GSL algorithms integrate an explicit
 integration range, rather than assuming the unit hypercube, these integrators
 all take `range_start` and `range_end` constructor arguments. They default to
 0 and 1, respectively, for consistency with CUBA.
@@ -261,7 +273,7 @@ auto res2 = qag.with_range(12, 40)
 `res1` will hold the value of the integration from 0 to 12, and `res2` the
 value of the integration from 12 to 40.
 
-#### Common GSL Arguments
+#### Common GSL Arguments for QNG, QAG and CQUAD
 
 1. `double range_start`: The beginning of the integration range. Discussed
    above.
@@ -280,6 +292,12 @@ value of the integration from 12 to 40.
 
 1. `size_t n`: The maximum number of intervals to allocate space for.
    Defaults to 100. Consult the GSL docs [here](https://www.gnu.org/software/gsl/doc/html/integration.html#c.gsl_integration_cquad_workspace_alloc).
+
+#### The QAWF integration routine
+
+The QAWF integration routine implements adaptive integration for Fourier integrals.
+It integrates over a semi-infinite range, so only the lower bound of integration `range_start` can be specified.
+See the GSL web page linked above for details.
 
 ### Using the integration structs
 

@@ -94,6 +94,7 @@ fracerr(double actual, double expected)
 
 TEST_CASE("cuhre works for vector functions", "[integration][cuhre]")
 {
+  cubacores(0, 0);
   cubacpp::Cuhre alg;
 
   SECTION("myvfunc")
@@ -113,6 +114,7 @@ TEST_CASE("cuhre works for vector functions", "[integration][cuhre]")
 
 TEST_CASE("cuhre works", "[integration][cuhre]")
 {
+  cubacores(0, 0);
   cubacpp::Cuhre alg;
   SECTION("scalar_free_function_2")
   {
@@ -153,6 +155,7 @@ TEST_CASE("cuhre works", "[integration][cuhre]")
 
 TEST_CASE("vegas works for vector functions", "[integration][vegas]")
 {
+  cubacores(0, 0);
   cubacpp::Vegas alg;
 
   SECTION("myvfunc")
@@ -173,6 +176,7 @@ TEST_CASE("vegas works for vector functions", "[integration][vegas]")
 
 TEST_CASE("vegas works", "[integration][vegas]")
 {
+  cubacores(0, 0);
   cubacpp::Vegas alg;
   SECTION("scalar_free_function_1")
   {
@@ -223,6 +227,7 @@ TEST_CASE("vegas works", "[integration][vegas]")
 //
 TEST_CASE("suave works for vector functions", "[integration][suave]")
 {
+  cubacores(0, 0);
   cubacpp::Suave alg;
   //
   SECTION("myvfunc")
@@ -243,6 +248,7 @@ TEST_CASE("suave works for vector functions", "[integration][suave]")
 //
 TEST_CASE("suave works", "[integration][suave]")
 {
+  cubacores(0, 0);
   cubacpp::Suave alg;
   SECTION("scalar_free_function_1")
   {
@@ -474,5 +480,35 @@ TEST_CASE("cquad works", "[integration][cquad]")
                              .margin(epsabs));
       }
     }
+  }
+}
+
+TEST_CASE("qawf works", "[integration][qawf]")
+{
+  // Answer from Mathematica 12.0.0.0
+  // Integrate[x * Exp[-x] * Sin[3 x], {x, 3, Infinity}]
+  //  = (48 Cos[9] + 11 Sin[9])/(50 E^3)
+  //
+  // Integrate[x * Exp--x] * Sin[3 x],{x, 0, Infinity}]
+  //  = 3/50
+
+  // Note: we intentionally give the *wrong* range to the constructor,
+  // to make sure that with_range() is working.
+  cubacpp::QAWF qawf(100, 1.0, 3.0, GSL_INTEG_SINE, 5);
+  auto igrand = [](double x) { return x * std::exp(-x); };
+  SECTION("from3")
+  {
+    double expected =
+      (48 * std::cos(9.0) + 11 * std::sin(9.0)) / (50 * std::exp(3.0));
+    auto res = qawf.with_range(3).integrate(igrand, epsabs);
+    CHECK(res.status == 0);
+    CHECK(res.value == Approx(expected).margin(epsabs));
+  }
+  SECTION("from0")
+  {
+    double expected = 3.0 / 50.0;
+    auto res = qawf.with_range(0.0).integrate(igrand, epsabs);
+    CHECK(res.status == 0);
+    CHECK(res.value == Approx(expected).margin(epsabs));
   }
 }

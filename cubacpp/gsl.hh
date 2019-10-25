@@ -10,6 +10,136 @@
 
 namespace cubacpp {
   namespace detail {
+
+    // IntegrationWorkspace is a resource manager for gsl_integration_workspace
+    // objects. Constructing an IntegrationWorkspace allocates a
+    // gsl_integration_workspace; destroying it deallocates the workspace.
+    // Automatic conversion to gsl_integration_workspace* is provided.
+    class IntegrationWorkspace {
+    public:
+      using workspace_t = gsl_integration_workspace;
+      using dealloc_t = decltype(&gsl_integration_workspace_free);
+      explicit IntegrationWorkspace(std::size_t n_subintervals);
+      operator workspace_t*() const;
+
+    private:
+      std::unique_ptr<workspace_t, dealloc_t> _workspace;
+    };
+
+    inline IntegrationWorkspace::IntegrationWorkspace(
+      std::size_t n_subintervals)
+      : _workspace(gsl_integration_workspace_alloc(n_subintervals),
+                   &gsl_integration_workspace_free)
+    {}
+
+    inline IntegrationWorkspace::operator workspace_t*() const
+    {
+      return _workspace.get();
+    };
+
+    // IntegrationCQUADWorkspace is a resource manager for
+    // gsl_integration_cquad_workspace objects. Constructing an
+    // IntegrationCQUADWorkspace allocates a gsl_integration_cquad_workspace;
+    // destroying it deallocates the workspace.
+    // Automatic conversion to gsl_integration_cquad_workspace* is provided.
+    class IntegrationCQUADWorkspace {
+    public:
+      using workspace_t = gsl_integration_cquad_workspace;
+      using dealloc_t = decltype(&gsl_integration_cquad_workspace_free);
+      explicit IntegrationCQUADWorkspace(std::size_t n_subintervals);
+      operator workspace_t*() const;
+
+    private:
+      std::unique_ptr<workspace_t, dealloc_t> _workspace;
+    };
+
+    inline IntegrationCQUADWorkspace::IntegrationCQUADWorkspace(
+      std::size_t n_subintervals)
+      : _workspace(gsl_integration_cquad_workspace_alloc(n_subintervals),
+                   &gsl_integration_cquad_workspace_free)
+    {}
+
+    inline IntegrationCQUADWorkspace::operator workspace_t*() const
+    {
+      return _workspace.get();
+    };
+
+    // IntegrationQAWOTable is a resource manager for gsl_integration_qawo_table
+    // objects. Constructing an IntegrationQAWOTable allocates a
+    // gsl_integration_qawo_table; destroying it deallocates the table.
+    // Automatic conversion to gsl_integration_qawo_table* is provided.
+    class IntegrationQAWOTable {
+    public:
+      using table_t = gsl_integration_qawo_table;
+      using dealloc_t = decltype(&gsl_integration_qawo_table_free);
+      IntegrationQAWOTable(double omega,
+                           double L,
+                           gsl_integration_qawo_enum sin_or_cos,
+                           std::size_t n_levels);
+      operator table_t*() const;
+
+    private:
+      std::unique_ptr<table_t, dealloc_t> _table;
+    };
+
+    inline IntegrationQAWOTable::IntegrationQAWOTable(
+      double omega,
+      double L,
+      gsl_integration_qawo_enum sin_or_cos,
+      std::size_t n_levels)
+      : _table(gsl_integration_qawo_table_alloc(omega, L, sin_or_cos, n_levels),
+               &gsl_integration_qawo_table_free)
+    {}
+
+    inline IntegrationQAWOTable::operator table_t*() const
+    {
+      return _table.get();
+    };
+
+    // GSLIntegrator is the base type for all our GSL integration types that
+    // integrate over finite ranges. Unlike CUBA, most GSL integration routines
+    // integrate an explicit range (rather than across the unit hypercube). Ones
+    // that inherit from GSLIntegrator will integrate from `range_start` to
+    // `range_end`.
+    struct GSLIntegrator {
+      double range_start;
+      double range_end;
+
+      GSLIntegrator(double range_start, double range_end);
+
+      // Helper member to ease changing integration ranges.
+      // Note that with_range modifies the object on which it is called!
+      GSLIntegrator& with_range(double start, double end);
+    };
+
+    inline GSLIntegrator::GSLIntegrator(double range_start, double range_end)
+      : range_start(range_start), range_end(range_end)
+    {}
+
+    inline GSLIntegrator&
+    GSLIntegrator::with_range(double start, double end)
+    {
+      range_start = start;
+      range_end = end;
+      return *this;
+    }
+
+    // GSLWorkspaceIntegrator is a GSLIntegrator that manages a
+    // gsl_integration_workspace.
+    struct GSLWorkspaceIntegrator : GSLIntegrator {
+    protected:
+      IntegrationWorkspace wkspc;
+
+    public:
+      size_t limit = 0;
+
+      GSLWorkspaceIntegrator(double range_start,
+                             double range_end,
+                             std::size_t n)
+        : GSLIntegrator(range_start, range_end), wkspc(n), limit(n)
+      {}
+    };
+
     // GSL takes a different integrand format from Cuba - this and the following
     // function will help that
     template <class F>
@@ -120,62 +250,10 @@ namespace cubacpp {
       val, err, 0.0, 0, static_cast<int>(neval), retval == GSL_SUCCESS ? 0 : 1};
   }
 
-  /* Unlike Cuba, the GSL integration routines integrate an explicit range
-   * (rather than across the unit hypercube). It will integrate from
-   * `range_start` to `range_end`.
-   */
-  struct GSLIntegrator {
-    double range_start, range_end;
-
-    GSLIntegrator(double range_start, double range_end)
-      : range_start(range_start), range_end(range_end)
-    {}
-
-    // Helper member to ease changing integration ranges
-
-    GSLIntegrator&
-    with_range(double start, double end)
-    {
-      range_start = start;
-      range_end = end;
-      return *this;
-    }
-  };
-
-  struct GSLWorkspaceIntegrator : GSLIntegrator {
-  protected:
-    gsl_integration_workspace* wkspc;
-
-  public:
-    size_t limit = 0;
-
-    GSLWorkspaceIntegrator(double range_start, double range_end, std::size_t n)
-      : GSLIntegrator(range_start, range_end)
-      , wkspc(gsl_integration_workspace_alloc(n))
-      , limit(n)
-    {}
-
-    GSLWorkspaceIntegrator(const GSLWorkspaceIntegrator& other)
-      : GSLWorkspaceIntegrator(other.range_start, other.range_end, other.limit)
-    {}
-
-    GSLWorkspaceIntegrator(GSLWorkspaceIntegrator&& other)
-      : GSLIntegrator(other.range_start, other.range_end)
-      , wkspc(other.wkspc)
-      , limit(other.limit)
-    {}
-
-    ~GSLWorkspaceIntegrator()
-    {
-      if (wkspc)
-        gsl_integration_workspace_free(wkspc);
-    }
-  };
-
   // QNG - Quadrature, Non-Adaptive, General
   // See GSL docs:
   // https://www.gnu.org/software/gsl/doc/html/integration.html#c.gsl_integration_qng
-  struct QNG : GSLIntegrator {
+  struct QNG : detail::GSLIntegrator {
     /* QNG will apply successive Gauss-Konrod rules of 10, 21, 43, or at most,
      * 87 points. If the error does not converge at 87 points, the integration
      * fails.
@@ -202,7 +280,7 @@ namespace cubacpp {
   // QAG - Quadrature, Adaptive, General
   // See GSL docs:
   // https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration
-  struct QAG : public GSLWorkspaceIntegrator {
+  struct QAG : public detail::GSLWorkspaceIntegrator {
     int key = -1;
 
     /* The integration rule is determined by the value of key, which should be
@@ -243,7 +321,7 @@ namespace cubacpp {
   // CQUAD doubly-adaptive integration
   // See GSL docs:
   // https://www.gnu.org/software/gsl/doc/html/integration.html#cquad-doubly-adaptive-integration
-  struct CQUAD : GSLIntegrator {
+  struct CQUAD : detail::GSLIntegrator {
   protected:
     gsl_integration_cquad_workspace* wkspc;
     std::size_t nintervals;
@@ -254,22 +332,6 @@ namespace cubacpp {
       , wkspc(gsl_integration_cquad_workspace_alloc(n))
       , nintervals(n)
     {}
-
-    CQUAD(const CQUAD& other)
-      : CQUAD(other.range_start, other.range_end, other.nintervals)
-    {}
-
-    CQUAD(CQUAD&& other)
-      : GSLIntegrator(other.range_start, other.range_end)
-      , wkspc(other.wkspc)
-      , nintervals(other.nintervals)
-    {}
-
-    ~CQUAD()
-    {
-      if (wkspc)
-        gsl_integration_cquad_workspace_free(wkspc);
-    }
 
     CQUAD&
     with_range(double start, double end)
@@ -285,6 +347,73 @@ namespace cubacpp {
       return CQUADIntegrate(f, wkspc, range_start, range_end, epsrel, epsabs);
     }
   };
+
+  template <typename F>
+  integration_results<1>
+  QAWFIntegrate(F const& f,
+                gsl_integration_workspace* workspace,
+                gsl_integration_workspace* cycle_workspace,
+                gsl_integration_qawo_table* wf,
+                double a,
+                double epsabs,
+                std::size_t n_intervals)
+  {
+    auto igrand = detail::make_gsl_integrand<F>(&f);
+    double val, err;
+    int retval = gsl_integration_qawf(&igrand,
+                                      a,
+                                      epsabs,
+                                      n_intervals,
+                                      workspace,
+                                      cycle_workspace,
+                                      wf,
+                                      &val,
+                                      &err);
+    return {val, err, 0.0, 0, 0, retval == GSL_SUCCESS ? 0 : 1};
+  }
+
+  struct QAWF {
+    detail::IntegrationWorkspace workspace;
+    detail::IntegrationWorkspace cycle_workspace;
+    detail::IntegrationQAWOTable wf;
+    std::size_t n_intervals;
+    double range_start; // QAWF has no range-end; it integrates to infinity.
+
+    QAWF(std::size_t n_intervals,
+         double start,
+         double omega,
+         gsl_integration_qawo_enum sin_or_cos,
+         std::size_t n_levels);
+
+    QAWF& with_range(double start);
+
+    template <typename F>
+    integration_results<1>
+    integrate(F const& f, double epsabs) const
+    {
+      return QAWFIntegrate(
+        f, workspace, cycle_workspace, wf, range_start, epsabs, n_intervals);
+    }
+  };
+
+  inline QAWF::QAWF(std::size_t n_intervals,
+                    double start,
+                    double omega,
+                    gsl_integration_qawo_enum sin_or_cos,
+                    std::size_t n_levels)
+    : workspace(n_intervals)
+    , cycle_workspace(n_intervals)
+    , wf(omega, 0.0, sin_or_cos, n_levels)
+    , n_intervals(n_intervals)
+    , range_start(start)
+  { }
+
+  inline QAWF&
+  QAWF::with_range(double start)
+  {
+    range_start = start;
+    return *this;
+  }
 }
 
 #endif
