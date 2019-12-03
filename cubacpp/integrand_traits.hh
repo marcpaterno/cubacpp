@@ -50,7 +50,7 @@ namespace cubacpp {
       {
         typename integrand_traits<F>::arg_type args{};
         return std::apply(f, args).size();
-      };
+      }
 
       template <typename F>
       constexpr std::size_t
@@ -58,7 +58,7 @@ namespace cubacpp {
       {
         using rt = typename integrand_traits<F>::function_return_type;
         return sizeof(rt) / sizeof(double);
-      };
+      }
 
     }
   }

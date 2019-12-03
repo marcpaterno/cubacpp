@@ -5,6 +5,8 @@
 #include <gsl/gsl_integration.h>
 #include <gsl/gsl_math.h> // for gsl_function
 
+#include <cstddef>
+#include <memory>
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
 
@@ -35,7 +37,7 @@ namespace cubacpp {
     inline IntegrationWorkspace::operator workspace_t*() const
     {
       return _workspace.get();
-    };
+    }
 
     // IntegrationCQUADWorkspace is a resource manager for
     // gsl_integration_cquad_workspace objects. Constructing an
@@ -62,7 +64,7 @@ namespace cubacpp {
     inline IntegrationCQUADWorkspace::operator workspace_t*() const
     {
       return _workspace.get();
-    };
+    }
 
     // IntegrationQAWOTable is a resource manager for gsl_integration_qawo_table
     // objects. Constructing an IntegrationQAWOTable allocates a
@@ -94,7 +96,7 @@ namespace cubacpp {
     inline IntegrationQAWOTable::operator table_t*() const
     {
       return _table.get();
-    };
+    }
 
     // GSLIntegrator is the base type for all our GSL integration types that
     // integrate over finite ranges. Unlike CUBA, most GSL integration routines
@@ -131,7 +133,7 @@ namespace cubacpp {
       IntegrationWorkspace wkspc;
 
     public:
-      size_t limit = 0;
+      std::size_t limit = 0;
 
       GSLWorkspaceIntegrator(double range_start,
                              double range_end,
