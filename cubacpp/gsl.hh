@@ -5,10 +5,10 @@
 #include <gsl/gsl_integration.h>
 #include <gsl/gsl_math.h> // for gsl_function
 
-#include <cstddef>
-#include <memory>
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
+#include <cstddef>
+#include <memory>
 
 namespace cubacpp {
   namespace detail {
@@ -408,7 +408,7 @@ namespace cubacpp {
     , wf(omega, 0.0, sin_or_cos, n_levels)
     , n_intervals(n_intervals)
     , range_start(start)
-  { }
+  {}
 
   inline QAWF&
   QAWF::with_range(double start)
