@@ -134,7 +134,7 @@ TEST_CASE("default two-d volume")
     double const epsrel = 1.0e-4;
     double const epsabs = 1.0e-4;
     cubacpp::Suave alg;
-    alg.maxeval = 100 * 1000;
+    alg.maxeval = 1000 * 1000;
     auto res = alg.integrate(my_integrand, epsrel, epsabs);
     CHECK(res.value == Approx(answer).epsilon(epsrel));
     CHECK(fracerr(res.value, answer) < epsrel);

@@ -2,7 +2,7 @@
 #
 # Usage of this module as follows:
 #
-#     find_package(Cuba)
+#     find_package(CUBA)
 #
 # Variables used by this module, they can change the default behaviour and need
 # to be set before calling find_package:

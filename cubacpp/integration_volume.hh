@@ -75,7 +75,7 @@ namespace cubacpp {
 
   template <std::size_t N>
   IntegrationVolume<N>::IntegrationVolume(array_t const& l, array_t const& h)
-    : lows_{l}, ranges_{h - l}, jacobian_(ranges_.matrix().prod())
+    : lows_{l}, ranges_{h - l}, jacobian_(ranges_.product())
   {}
 
   template <std::size_t N>
