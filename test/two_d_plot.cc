@@ -34,8 +34,8 @@ int
 main()
 {
   cubacores(0, 0);
-  F2 cuhre_f("for_cuhre.txt");
-  F2 vegas_f("for_vegas.txt");
+  F2 cuhre_f("cuhre_points.txt");
+  F2 vegas_f("vegas_points.txt");
 
   cubacpp::Cuhre cuhre;
   cubacpp::Vegas vegas;
