@@ -22,7 +22,7 @@ namespace cubacpp {
   {
     for (auto& v : data)
       v = x;
-  };
+  }
 
   template <std::size_t N>
   double
@@ -46,7 +46,7 @@ namespace cubacpp {
       data[i] -= other[i];
     }
     return *this;
-  };
+  }
 
   template <std::size_t N>
   double
@@ -56,7 +56,7 @@ namespace cubacpp {
     for (auto x : data)
       res *= x;
     return res;
-  };
+  }
 
   //--------------------------------------------------
   // related free functions
