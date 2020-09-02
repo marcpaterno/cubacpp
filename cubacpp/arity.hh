@@ -55,10 +55,11 @@ namespace cubacpp::detail {
   constexpr int
   nargs_with_type_impl()
   {
+    int result = -1;
     if constexpr (sizeof...(Args) == Limit) {
-      return -1;
+      // result is already -1
     } else if (std::is_invocable<F, Args...>::value) {
-      return sizeof...(Args);
+      result = sizeof...(Args);
     } else {
       return nargs_with_type_impl<F,
                                   ArgType,
@@ -66,6 +67,7 @@ namespace cubacpp::detail {
                                   ArgType,
                                   Args...>(); // Add another argument
     }
+    return result;
   }
 
 } // cubacpp::detail

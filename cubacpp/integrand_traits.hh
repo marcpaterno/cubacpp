@@ -100,11 +100,11 @@ namespace cubacpp {
     {
       using irtype = typename integrand_traits<F>::integration_results_type;
       using frtype = typename integrand_traits<F>::function_return_type;
+      irtype result;
       if constexpr (std::is_same_v<frtype, std::vector<double>>) {
-        return irtype(integration_traits_private::runtime_ncomp(f));
-      } else {
-        return irtype{};
-      }
+        result = irtype(integration_traits_private::runtime_ncomp(f));
+      };
+      return result;
     }
 
     // make_cuba_args<F,R> returns a tuple of values that are to passed to the
@@ -115,20 +115,22 @@ namespace cubacpp {
     std::tuple<std::size_t, double*, double*, double*>
     make_cuba_args(F f, RES& result)
     {
-      if constexpr (std::is_same_v<typename integrand_traits<decltype(
-                                     f)>::function_return_type,
+      // Result is here to silence a compilation warning from nvcc 11.0.
+      // nvcc 11.0 also has trouble with make_tuple.
+      std::tuple<std::size_t, double*, double*, double*> tup;
+      if constexpr (std::is_same_v<typename integrand_traits<decltype(f)>::function_return_type,
                                    std::vector<double>>) {
-        return std::make_tuple(
-          detail::integration_traits_private::runtime_ncomp(f),
-          result.value.data(),
-          result.error.data(),
-          result.prob.data());
+        tup = std::make_tuple(detail::integration_traits_private::runtime_ncomp(f),
+                              result.value.data(),
+                              result.error.data(),
+                              result.prob.data());
       } else {
-        return std::make_tuple(detail::integration_traits_private::ncomp<F>(),
-                               (double*)&result.value,
-                               (double*)&result.error,
-                               (double*)&result.prob);
+        tup = std::make_tuple(detail::integration_traits_private::ncomp<F>(),
+                              (double*)&result.value,
+                              (double*)&result.error,
+                              (double*)&result.prob);
       }
+      return tup;
     }
 
   }

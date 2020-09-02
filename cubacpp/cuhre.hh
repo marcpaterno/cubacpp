@@ -37,7 +37,8 @@ namespace cubacpp {
 
   template <typename F>
   auto
-  CuhreIntegrate(F const& user_function,
+  //CuhreIntegrate(F const& user_function,
+  CuhreIntegrate(F user_function,
                  double epsrel,
                  double epsabs,
                  integration_volume_for_t<F> vol = {},
@@ -47,6 +48,7 @@ namespace cubacpp {
                  int key = -1)
   {
     using results_t = typename integrand_traits<F>::integration_results_type;
+    using integral_adapter_t = typename cubacpp::detail::definite_integral<F>;
 
     constexpr int N = integrand_traits<F>::ndim;
     // If key was not specified, deduce the highest order we can use based on
@@ -59,7 +61,8 @@ namespace cubacpp {
     // rescaled_function is the function that will be called by CUHRE.
     // It will always be given argument values within the unit hypercube.
     integrand_t rescaled_function = detail::cuba_wrapped_integrand<F>;
-    detail::definite_integral adapt(&user_function, &vol);
+    //detail::definite_integral adapt(&user_function, &vol)
+    integral_adapter_t adapt(&user_function, &vol);
     constexpr int nvec = 1;
     results_t res = detail::default_integration_results(user_function);
     auto [nc, pvals, perrs, pprobs] =
