@@ -52,3 +52,7 @@ target_include_directories(performance_comparison PRIVATE ${CMAKE_SOURCE_DIR} ${
 add_executable(performance_comparison2 performance_comparison2.cc)
 target_link_libraries(performance_comparison2 PRIVATE ${CUBA_LIBRARIES})
 target_include_directories(performance_comparison2 PRIVATE ${CMAKE_SOURCE_DIR} ${CUBA_INCLUDE_DIR})
+
+add_executable(performance_comparison3 performance_comparison3.cc)
+target_link_libraries(performance_comparison3 PRIVATE ${CUBA_LIBRARIES})
+target_include_directories(performance_comparison3 PRIVATE ${CMAKE_SOURCE_DIR} ${CUBA_INCLUDE_DIR})

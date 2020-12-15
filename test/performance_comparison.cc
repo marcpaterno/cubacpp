@@ -22,6 +22,9 @@ fun6(double u, double v, double w, double x, double y, double z)
          (u * v + (std::pow(w, y) * x * y) / (1 + u) + z * z);
 }
 
+
+// Call the integration algorithm with the given integrand, and print timing
+// results.
 template <typename ALG, typename F>
 void
 time_and_call(ALG const& a,
@@ -54,7 +57,7 @@ int
 main()
 {
   cubacores(0, 0); // turn off the forking use.
-  unsigned long long constexpr maxeval = 100 * 1000 * 1000 * 1000UL;
+  unsigned long long constexpr maxeval = 100 * 1000 * 1000UL;
   cubacpp::Cuhre cuhre;
   cuhre.maxeval = maxeval;
   cubacpp::Vegas vegas;
@@ -65,12 +68,13 @@ main()
   // warm up the CPU
   auto r = cuhre.integrate(fun6, epsrel, 1.0e-12);
   if (r.status != 0) return 1;
+
   for (int i = 1; i <= 20; ++i) {
     cuhre.flags = 0;
     time_and_call(cuhre, fun6, epsrel, 1.0, "cuhre_0");
     cuhre.flags = 4;
     time_and_call(cuhre, fun6, epsrel, 1.0, "cuhre_1");
-    // time_and_call(vegas, fun6, epsrel, 1.0, "vegas");
+    time_and_call(vegas, fun6, epsrel, 1.0, "vegas");
     epsrel /= 5.0;
   }
 }
