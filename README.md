@@ -313,7 +313,7 @@ passing the function to be integrated, and the values of `epsrel` and `epsabs`.
 
 Because the main use case for `cubacpp` is in an MPI environment, use of CUBA's
 facilities for forking multiple processes to speed calculations is problematic.
-I recommend that users call `cubacores(0, 0)` before executing any `cubacpp`
+I recommend that users call `turn_off_cuba_forking` before executing any `cubacpp`
 integration.
  
 ## Special notes for users of CosmoSIS

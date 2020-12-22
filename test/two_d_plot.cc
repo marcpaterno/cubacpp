@@ -33,7 +33,7 @@ struct F2 {
 int
 main()
 {
-  cubacores(0, 0);
+  cubacpp::turn_off_cuba_forking();
   F2 cuhre_f("cuhre_points.txt");
   F2 vegas_f("vegas_points.txt");
 

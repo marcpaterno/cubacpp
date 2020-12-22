@@ -94,7 +94,7 @@ fracerr(double actual, double expected)
 
 TEST_CASE("cuhre works for vector functions", "[integration][cuhre]")
 {
-  cubacores(0, 0);
+  cubacpp::turn_off_cuba_forking();
   cubacpp::Cuhre alg;
 
   SECTION("myvfunc")
@@ -114,7 +114,7 @@ TEST_CASE("cuhre works for vector functions", "[integration][cuhre]")
 
 TEST_CASE("cuhre works", "[integration][cuhre]")
 {
-  cubacores(0, 0);
+  cubacpp::turn_off_cuba_forking();
   cubacpp::Cuhre alg;
   SECTION("scalar_free_function_2")
   {
@@ -155,7 +155,7 @@ TEST_CASE("cuhre works", "[integration][cuhre]")
 
 TEST_CASE("vegas works for vector functions", "[integration][vegas]")
 {
-  cubacores(0, 0);
+  cubacpp::turn_off_cuba_forking();
   cubacpp::Vegas alg;
 
   SECTION("myvfunc")
@@ -176,7 +176,7 @@ TEST_CASE("vegas works for vector functions", "[integration][vegas]")
 
 TEST_CASE("vegas works", "[integration][vegas]")
 {
-  cubacores(0, 0);
+  cubacpp::turn_off_cuba_forking();
   cubacpp::Vegas alg;
   SECTION("scalar_free_function_1")
   {
@@ -227,7 +227,7 @@ TEST_CASE("vegas works", "[integration][vegas]")
 //
 TEST_CASE("suave works for vector functions", "[integration][suave]")
 {
-  cubacores(0, 0);
+  cubacpp::turn_off_cuba_forking();
   cubacpp::Suave alg;
   //
   SECTION("myvfunc")
@@ -248,7 +248,7 @@ TEST_CASE("suave works for vector functions", "[integration][suave]")
 //
 TEST_CASE("suave works", "[integration][suave]")
 {
-  cubacores(0, 0);
+  cubacpp::turn_off_cuba_forking();
   cubacpp::Suave alg;
   SECTION("scalar_free_function_1")
   {

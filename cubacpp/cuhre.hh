@@ -7,6 +7,7 @@
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
 #include "cubacpp/integration_volume.hh"
+#include "cubacpp/turn_off_cuba_forking.hh"
 #include <optional>
 
 namespace cubacpp {

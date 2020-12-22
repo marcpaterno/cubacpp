@@ -21,7 +21,7 @@ h2(double u, double v)
 int
 main()
 {
-  cubacores(0, 0); // turn off the forking use.
+  cubacpp::turn_off_cuba_forking();
   unsigned long long constexpr maxeval = 100 * 1000 * 1000UL;
   cubacpp::Cuhre cuhre;
   cuhre.maxeval = maxeval;
