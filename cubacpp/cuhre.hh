@@ -43,7 +43,7 @@ namespace cubacpp {
                  double epsrel,
                  double epsabs,
                  integration_volume_for_t<F> vol = {},
-                 int flags = 0,
+                 int flags = 4,  // to get the most reliable error estimate
                  long long mineval = 0,
                  long long maxeval = 50000,
                  int key = -1)
@@ -92,7 +92,7 @@ namespace cubacpp {
   }
 
   struct Cuhre {
-    int flags = 0;
+    int flags = 4; // to get the most reliable error estimate
     long long int mineval = 0;
     long long int maxeval = 50000;
     int key = -1;
