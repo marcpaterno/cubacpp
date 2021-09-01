@@ -43,6 +43,15 @@ namespace cubacpp {
 
     std::array<double, N> transform(std::array<double, N> const& in) const;
 
+    array_t lows() const { return lows_; }
+    array_t highs() const {
+      array_t highs;
+      for (std::size_t i = 0; i != N; ++i) {
+        highs[i] = lows_[i] + ranges_[i];
+      }
+      return highs;
+    }
+
     // friend declarations for this N.
     friend std::ostream& operator<<<>(std::ostream& os,
                                       IntegrationVolume const& iv);
