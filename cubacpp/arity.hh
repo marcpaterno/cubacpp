@@ -3,6 +3,16 @@
 
 #include <type_traits>
 
+// This header defines the function template cubacpp::arity<F>, which is used
+// to determine the number of double arguments with which a callable object
+// of type F can be invoked.
+
+namespace cubacpp {
+  template <typename F> constexpr int arity();
+}
+
+// Implementation details below.
+
 // clang++, as of v 5.0.1, does not yet have std::invocable. However, it does
 // have std::__invokable, that does the job. Apple's clang has different version
 // numbering, and also needs this fix, until Xcode 10.0.
