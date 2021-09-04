@@ -3,8 +3,7 @@
 
 namespace cubacpp {
   // We use std::size_t so that this template alias interacts well with sizeof,
-  // etc. We use the static_cast because Eigen uses 'int' as the non-type
-  // template parameter. Why, oh why?
+  // etc.
   template <std::size_t N>
   struct array {
     void fill(double x);
@@ -15,6 +14,13 @@ namespace cubacpp {
 
     double data[N] = {0.0};
   };
+
+  template <std::size_t N>
+  bool operator==(array<N> const&, array<N> const&);
+  template <std::size_t N>
+  array<N> operator-(array<N> const&, array<N> const&);
+
+  // Implementation details below.
 
   template <std::size_t N>
   void
