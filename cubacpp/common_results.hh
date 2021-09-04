@@ -11,8 +11,8 @@ namespace cubacpp {
   //   nregions is tne number of regions into which the integration volume has
   //            been subdivided. Not all algorithms can report this.
   //   status indicates convergence.
-  //             -1 (default) means no calculated was attempted.
-  //              0           the integration has converged
+  //             -1 (default) means no calculation was attempted.
+  //              0           the integration has converged.
   //              1           the integration terminated without convergence.
   //
   // NOTE: common_results has no virtual functions (including the destructor),
