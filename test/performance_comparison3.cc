@@ -29,6 +29,9 @@ main()
   vegas.maxeval = 10 * maxeval;
   cubacpp::IntegrationVolume<2> vol{{-1., -1.}, {1., 1.}};
 
+  std::cout << "# integrand name: h2\n"
+      << "# formula: k * 4*u*u / (0.01 + (u-v-1./3.)**2) \n"
+      << "# volume: -1 < u < 1, -1 < v < 1 \n";  
   std::cout << "alg\tepsrel\tvalue\terrorest\terror\tneval\tnregions\ttime\n";
 
   double epsrel = 0.1;

@@ -22,6 +22,10 @@ main()
   cuhre.maxeval = maxeval;
   cubacpp::Vegas vegas;
   vegas.maxeval = maxeval;
+
+  std::cout << "# integrand name: genz_1abs_5d\n"
+      << "# formula: abs(cos(4 * v + 5 * w + 6 * x + 7 * y + 8 * z)) / k \n"
+      << "# volume: unit\n";  
   std::cout << "alg\tepsrel\tvalue\terrorest\terror\tneval\tnregions\ttime\n";
 
   double epsrel = 0.1;
