@@ -1,7 +1,7 @@
 #include "catch2/catch.hpp"
 #include "cubacpp/common_results.hh"
 #include "cubacpp/cubacpp.hh"
-#include "cubacpp/gsl.hh"
+#include "cubacpp/detail/gsl.hh"
 
 #include <array>
 #include <cmath>

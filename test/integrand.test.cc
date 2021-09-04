@@ -1,6 +1,6 @@
 #include "catch2/catch.hpp"
-#include "cubacpp/cuba_wrapped_integrand.hh"
-#include "cubacpp/gsl.hh"
+#include "cubacpp/detail/cuba_wrapped_integrand.hh"
+#include "cubacpp/detail/gsl.hh"
 #include <iostream>
 
 TEST_CASE("Scalar 1D integrand can be called", "[integrand]")

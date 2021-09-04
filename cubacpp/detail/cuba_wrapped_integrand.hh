@@ -1,5 +1,5 @@
-#ifndef CUBACPP_CUBA_WRAPPED_INTEGRAND_HH
-#define CUBACPP_CUBA_WRAPPED_INTEGRAND_HH
+#ifndef CUBACPP_DETAIL_CUBA_WRAPPED_INTEGRAND_HH
+#define CUBACPP_DETAIL_CUBA_WRAPPED_INTEGRAND_HH
 
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_volume.hh"

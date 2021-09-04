@@ -1,5 +1,5 @@
-#ifndef CUBACPP_GSL_HH
-#define CUBACPP_GSL_HH
+#ifndef CUBACPP_DETAIL_GSL_HH
+#define CUBACPP_DETAIL_GSL_HH
 
 #include <gsl/gsl_errno.h>
 #include <gsl/gsl_integration.h>

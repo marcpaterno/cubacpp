@@ -3,7 +3,7 @@
 
 #include "cuba.h"
 #include "cubacpp/arity.hh"
-#include "cubacpp/cuba_wrapped_integrand.hh"
+#include "cubacpp/detail/cuba_wrapped_integrand.hh"
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
 #include "cubacpp/turn_off_cuba_forking.hh"
