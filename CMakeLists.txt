@@ -14,6 +14,5 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
 
 find_package(CUBA REQUIRED)
 find_package(GSL REQUIRED)
-find_package(CUBA REQUIRED)
 
 add_subdirectory(test)
