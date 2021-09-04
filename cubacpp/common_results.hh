@@ -24,18 +24,24 @@ namespace cubacpp {
     int nregions = -1;
     int status = -1;
 
-    bool
-    converged() const
-    {
-      return status == 0;
-    }
-
-    common_results(long long neval, int nregions, int status)
-      : neval(neval), nregions(nregions), status(status)
-    {}
-
     common_results() = default;
+    common_results(long long neval, int nregions, int status);
+    bool converged() const;
   };
+
+  // Implementation details below.
+
+  inline common_results::common_results(long long neval,
+                                        int nregions,
+                                        int status)
+    : neval(neval), nregions(nregions), status(status)
+  {}
+
+  inline bool
+  common_results::converged() const
+  {
+    return status == 0;
+  }
 
 }
 
