@@ -7,4 +7,6 @@
 #include "cubacpp/integration_result.hh"
 #include "cubacpp/suave.hh"
 #include "cubacpp/vegas.hh"
+
+#include "cubacpp/detail/gsl.hh"
 #endif
