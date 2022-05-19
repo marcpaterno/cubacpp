@@ -13,19 +13,6 @@ namespace cubacpp {
 
 // Implementation details below.
 
-// clang++, as of v 5.0.1, does not yet have std::invocable. However, it does
-// have std::__invokable, that does the job. Apple's clang has different version
-// numbering, and also needs this fix, until Xcode 10.0.
-
-#ifdef __clang__
-#if (__clang_major__ < 6) || (__apple_build_version__ < 10001145)
-namespace std {
-  template <class F, class... ARGS>
-  using is_invocable = __invokable<F, ARGS...>;
-}
-#endif
-#endif
-
 namespace cubacpp {
   namespace detail {
 
