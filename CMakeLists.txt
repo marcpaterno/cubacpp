@@ -20,10 +20,34 @@ target_include_directories(cubacpp_compiler_flags INTERFACE
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
     ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules)
 
-# Option to use FetchContent instead of finding system libraries
+# Dependency Management Options
+# ==============================
+# Control whether dependencies are built from source or use system libraries.
+# When OFF, CMake will use find_package() to locate system-installed libraries.
+#
+# Examples:
+#   Use Homebrew GSL and build CUBA from source:
+#     cmake -B build -DUSE_FETCHCONTENT_CUBA=ON -DUSE_FETCHCONTENT_GSL=OFF
+#
+#   Use system libraries for both:
+#     cmake -B build -DUSE_FETCHCONTENT=OFF
+#
+#   Build both from source (default):
+#     cmake -B build
+#
+option(USE_FETCHCONTENT_CUBA "Download and build CUBA via FetchContent" ON)
+option(USE_FETCHCONTENT_GSL "Download and build GSL via FetchContent" ON)
+
+# Legacy option for compatibility
 option(USE_FETCHCONTENT "Download and build dependencies via FetchContent" ON)
 
-if(USE_FETCHCONTENT)
+# If USE_FETCHCONTENT is explicitly set to OFF, override individual options
+if(NOT USE_FETCHCONTENT)
+    set(USE_FETCHCONTENT_CUBA OFF)
+    set(USE_FETCHCONTENT_GSL OFF)
+endif()
+
+if(USE_FETCHCONTENT_CUBA OR USE_FETCHCONTENT_GSL)
     include(FetchContent)
     message(STATUS "Using FetchContent to download and build dependencies at configure time")
     
@@ -47,7 +71,9 @@ if(USE_FETCHCONTENT)
     set(DEPS_INSTALL_DIR ${CMAKE_BINARY_DIR}/deps-install)
     set(CUBA_INSTALL_DIR ${DEPS_INSTALL_DIR}/cuba)
     set(GSL_INSTALL_DIR ${DEPS_INSTALL_DIR}/gsl)
-    
+endif()
+
+if(USE_FETCHCONTENT_CUBA)
     # Download and configure CUBA library at configure time
     message(STATUS "Downloading and configuring CUBA 4.2...")
     FetchContent_Declare(
@@ -131,7 +157,12 @@ if(USE_FETCHCONTENT)
     
     # Legacy variables for compatibility (prefer using targets directly)
     set(CUBA_LIBRARIES CUBA::cuba)
-    
+else()
+    # Use system/Homebrew CUBA
+    find_package(CUBA REQUIRED)
+endif()
+
+if(USE_FETCHCONTENT_GSL)
     # Download and configure GSL library at configure time
     message(STATUS "Downloading and configuring GSL 2.8...")
     FetchContent_Declare(
@@ -224,17 +255,25 @@ if(USE_FETCHCONTENT)
     
     # Legacy variables for compatibility (prefer using targets directly)
     set(GSL_LIBRARIES GSL::gsl GSL::gslcblas)
-    
-    message(STATUS "All dependencies configured successfully")
-    message(STATUS "CUBA will be installed to: ${CUBA_INSTALL_DIR}")
-    message(STATUS "GSL will be installed to: ${GSL_INSTALL_DIR}")
-    message(STATUS "Dependencies will be built when you run the build command")
-    
 else()
-    # Use system-installed libraries
-    message(STATUS "Looking for system-installed CUBA and GSL libraries")
-    find_package(CUBA REQUIRED)
+    # Use system/Homebrew GSL
     find_package(GSL REQUIRED)
+    
+    # Homebrew's FindGSL might not create the gslcblas target, ensure it exists
+    if(NOT TARGET GSL::gslcblas)
+        add_library(GSL::gslcblas INTERFACE IMPORTED)
+    endif()
+endif()
+
+if(USE_FETCHCONTENT_CUBA OR USE_FETCHCONTENT_GSL)
+    message(STATUS "All dependencies configured successfully")
+    if(USE_FETCHCONTENT_CUBA)
+        message(STATUS "CUBA will be installed to: ${CUBA_INSTALL_DIR}")
+    endif()
+    if(USE_FETCHCONTENT_GSL)
+        message(STATUS "GSL will be installed to: ${GSL_INSTALL_DIR}")
+    endif()
+    message(STATUS "Dependencies will be built when you run the build command")
 endif()
 
 add_subdirectory(test)
