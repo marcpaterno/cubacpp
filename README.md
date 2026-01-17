@@ -6,83 +6,134 @@ library, and to a lesser extent, to the GSL integration library [GSL](https://ww
 more convenient syntax for use of the CUBA (and GSL) integration routines, made possible
 by the features of the C++ programming language.
 
-## 🚀 Quick Start with VS Code
+## Quick Start
 
-If you're using VS Code, comprehensive configuration files have been provided in `.vscode/`:
+### Option 1: Automatic Dependency Management
 
-1. **Check dependencies**: Run task "Setup: Check Dependencies"
-2. **Install CUBA**: `brew install cuba` (or see [.vscode/SETUP.md](.vscode/SETUP.md))
-3. **Build**: Press `Cmd+Shift+B`
-4. **Develop**: Full IntelliSense support for code navigation and completion
+The build system automatically downloads and builds CUBA and GSL from source:
+
+```bash
+cmake -B build -G Ninja
+ninja -C build
+ctest --test-dir build
+```
+
+### Option 2: Using System Libraries
+
+If you have CUBA or GSL installed via Homebrew or your system package manager, you can use them:
+
+```bash
+# Use Homebrew GSL, build CUBA from source
+cmake -B build -G Ninja -DUSE_FETCHCONTENT_GSL=OFF
+
+# Use both from system
+cmake -B build -G Ninja -DUSE_FETCHCONTENT=OFF
+```
+
+### Option 3: VS Code
+
+If you're using VS Code, comprehensive configuration files are provided in `.vscode/`:
+
+1. Check dependencies: Run task "Setup: Check Dependencies"
+2. Build: Press `Cmd+Shift+B`
+3. Test: Run task "Test: Run All Tests"
+4. Full IntelliSense support is available for code navigation and completion
 
 See [.vscode/README.md](.vscode/README.md) for complete VS Code setup instructions.
 
-## Obtaining and building the software
+## Building and Dependencies
+
+### Requirements
+
+- Compiler: C++17 support required (GCC 7+, Clang 5+, Apple Clang 9.2+, MSVC 2017+)
+- Build System: CMake 3.14+ and Ninja (or Make)
+- Dependencies: CUBA 4.2 and GSL 2.8 (automatically managed or system-provided)
+- Testing: Catch2 v3.12.0 (automatically fetched)
 
 ### Obtaining cubacpp
 
-Please clone the repository! If you wish to contribute, fork the repository, and
-send me pull requests.
-
-### Obtaining  and building CUBA
-
-To use `cubacpp`, you must have a copy of the CUBA software, available from
-<http://www.feynarts.de/cuba>. The directory `scripts` (in this repository) contains a script for
-downloading and building CUBA into a dynamic library on a Linux system. This is
-the way CUBA is used in the projects in which I participate. You may need to
-adjust the variable settings in the script. Building CUBA requires only a
-C compiler, compliant with the C89 standard.
-
-Under macOS, you can install CUBA using Homebrew:
+Clone the repository:
 ```bash
-$ brew install cuba
-```
-While this installs a static library version of CUBA,
-on macOS this library is compatible with use in dynamic libraries.
-
-### Obtaining and building GSL
-
-The GSL interface has been tested with version 2.4, and will likely work with
-higher (and perhaps some lower) versions. It can be found
-[here](https://www.gnu.org/software/gsl/).
-
-On Ubuntu derivatives, GSL is available through the standard package manager:
-
-```bash
-$ sudo apt-get install libgsl-dev
+git clone https://github.com/marcpaterno/cubacpp.git
+cd cubacpp
 ```
 
-On Fedora, GSL is available through the standard
-package manager:
+### Dependency Management
+
+The build system provides flexible dependency management through CMake options:
+
+#### Automatic (Default)
+By default, CMake will download and build both CUBA and GSL from source during configuration:
 
 ```bash
-$ sudo dnf install gsl-devel
+cmake -B build -G Ninja
+ninja -C build
 ```
 
-On older Linux distributions, is may be necessary to download and build GSL yourself.
-Building GSL requires only a C compiler, compliant with the C89 standard.
+This approach ensures consistent builds across all platforms and requires no pre-installed dependencies.
 
-### Building cubacpp
+#### Using System Libraries
 
-There is nothing you need to build for `cubacpp` itself; the library is header-only. To
-use `cubacpp`, you will need a compiler that support C++17. GCC v7 meets the
-need, when run with the flag `-std=c++17`. Clang v5 meets the need, also when
-run with flag `-std=c++17`. Apple Clang as of version 9.2, when run with `-std=c++1z`,
-also meets the need. I would be happy to receive reports of other 
-compilers that also suffice.
-
-The `test` directory contains an example showing how to use the integration
-functions provided by `cubacpp`. It also contains a CMakeLists.txt file to
-be used by CMake, to create a build. You may need to direct CMake to the
-compiler you wish to use. Most likely, you will also have to direct CMake
-to the location of your CUBA installation.
-For example, on a machine with GCC 7.x installed
-as `g++-7` (which can be obtained through Homebrew on macOS), and with
-CUBA installed under $HOME, the following command would create a `Makefile`
-to build the testing programs.
+Control each dependency independently:
 
 ```bash
-$ cmake -DCUBA_DIR=$HOME -DCMAKE_CXX_COMPILER=$(which g++-7) -DCMAKE_BUILD_TYPE=Release  <path-to-CMakeLists.txt-file>
+# Use system CUBA, build GSL from source
+cmake -B build -G Ninja -DUSE_FETCHCONTENT_CUBA=OFF
+
+# Use system GSL, build CUBA from source
+cmake -B build -G Ninja -DUSE_FETCHCONTENT_GSL=OFF
+
+# Use both from system
+cmake -B build -G Ninja -DUSE_FETCHCONTENT=OFF
+```
+
+##### Installing System Libraries
+
+macOS (Homebrew):
+```bash
+brew install cuba gsl
+```
+
+Ubuntu/Debian:
+```bash
+sudo apt-get install libgsl-dev
+# CUBA must be built from source: http://www.feynarts.de/cuba
+```
+
+Fedora/RHEL:
+```bash
+sudo dnf install gsl-devel
+# CUBA must be built from source: http://www.feynarts.de/cuba
+```
+
+### Building the Tests and Examples
+
+The `test` directory contains examples demonstrating `cubacpp` usage:
+
+```bash
+# Configure and build
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+ninja -C build
+
+# Run all tests
+ctest --test-dir build --output-on-failure
+
+# Run specific test
+./build/test/integration_test
+```
+
+### Advanced Build Options
+
+```bash
+# Debug build with verbose output
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+ninja -C build -v
+
+# Specify custom compiler
+cmake -B build -G Ninja -DCMAKE_CXX_COMPILER=g++-12
+
+# Export compile commands for IDE integration
+cmake -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 ```
 
 ## Using cubacpp
@@ -320,16 +371,33 @@ parameters may be set by assigning to the relevant data members. The integration
 may then be done by calling the `integrate` member function of the struct,
 passing the function to be integrated, and the values of `epsrel` and `epsabs`.
 
-## Issues with parallelism
+## Performance Considerations
 
-Because the main use case for `cubacpp` is in an MPI environment, use of CUBA's
-facilities for forking multiple processes to speed calculations is problematic.
-I recommend that users call `turn_off_cuba_forking` before executing any `cubacpp`
-integration.
- 
-## Special notes for users of CosmoSIS
+### Parallelism and MPI Environments
 
-The `scripts` directory contains a `Dockerfile` suitable for use with the
-_comsosis-docker_ delivery of CosmoSIS. Please make sure your version of
-_cosmosis-docker_ is sufficiently recent; this means the version of the
-GCC compiler is v7 or newer.
+CUBA includes facilities for forking multiple processes to parallelize calculations.
+However, this can be problematic in MPI environments. For use in MPI applications,
+call `turn_off_cuba_forking()` before executing any `cubacpp` integration to disable
+CUBA's forking behavior.
+
+Note: The build system automatically configures CUBA without fork support on macOS
+to avoid compatibility issues with Apple Silicon and modern macOS versions.
+
+## Contributing
+
+Contributions are welcome! To contribute:
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes (ensure tests pass)
+4. Submit a pull request
+
+The project uses:
+- Formatting: Follow existing code style
+- Testing: Catch2 v3 for unit tests
+- Build: CMake + Ninja for cross-platform builds
+- CI: Ensure all tests pass before submitting
+
+## License
+
+See the LICENSE file for details.
