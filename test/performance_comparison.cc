@@ -24,7 +24,6 @@ fun6(double u, double v, double w, double x, double y, double z)
          (u * v + (std::pow(w, y) * x * y) / (1 + u) + z * z);
 }
 
-
 // // Call the integration algorithm with the given integrand, and print timing
 // // results.
 // template <typename ALG, typename F>
@@ -70,19 +69,21 @@ main()
   using Seconds = std::chrono::duration<double, std::chrono::seconds::period>;
   Seconds max_call_time{60.0};
 
-  std::cout << "# integrand name: fun6\n"
-      << "# formula: k * (u * v + (std::pow(w, y) * x * y) / (1 + u) + z * z)\n"
-      << "# volume: unit\n";
+  std::cout
+    << "# integrand name: fun6\n"
+    << "# formula: k * (u * v + (std::pow(w, y) * x * y) / (1 + u) + z * z)\n"
+    << "# volume: unit\n";
   std::cout << "alg\tepsrel\tvalue\terrorest\terror\tneval\tnregions\ttime\n";
 
   double epsrel = 1.0e-3;
   // warm up the CPU
   auto r = cuhre.integrate(fun6, epsrel, 1.0e-12);
-  if (r.status != 0) return 1;
-  
+  if (r.status != 0)
+    return 1;
+
   cuhre.flags = 0;
   time_in_loop(cuhre, fun6, epsrel, 1.0, "cuhre_0", max_call_time, std::cout);
   cuhre.flags = 4;
   time_in_loop(cuhre, fun6, epsrel, 1.0, "cuhre_1", max_call_time, std::cout);
-  time_in_loop(vegas, fun6, epsrel, 1.0, "vegas",   max_call_time, std::cout);  
+  time_in_loop(vegas, fun6, epsrel, 1.0, "vegas", max_call_time, std::cout);
 }

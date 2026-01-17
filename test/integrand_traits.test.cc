@@ -1,6 +1,6 @@
-#include <catch2/catch_test_macros.hpp>
 #include "cubacpp/integrand_traits.hh"
 #include "cubacpp/integration_result.hh"
+#include <catch2/catch_test_macros.hpp>
 
 #include <iostream>
 #include <type_traits>

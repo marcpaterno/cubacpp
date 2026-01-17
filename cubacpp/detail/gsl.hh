@@ -34,7 +34,8 @@ namespace cubacpp {
                    &gsl_integration_workspace_free)
     {}
 
-    inline IntegrationWorkspace::operator workspace_t*() const
+    inline IntegrationWorkspace::
+    operator workspace_t*() const
     {
       return _workspace.get();
     }
@@ -61,7 +62,8 @@ namespace cubacpp {
                    &gsl_integration_cquad_workspace_free)
     {}
 
-    inline IntegrationCQUADWorkspace::operator workspace_t*() const
+    inline IntegrationCQUADWorkspace::
+    operator workspace_t*() const
     {
       return _workspace.get();
     }
@@ -93,7 +95,8 @@ namespace cubacpp {
                &gsl_integration_qawo_table_free)
     {}
 
-    inline IntegrationQAWOTable::operator table_t*() const
+    inline IntegrationQAWOTable::
+    operator table_t*() const
     {
       return _table.get();
     }

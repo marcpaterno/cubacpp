@@ -8,7 +8,8 @@
 // of type F can be invoked.
 
 namespace cubacpp {
-  template <typename F> constexpr int arity();
+  template <typename F>
+  constexpr int arity();
 }
 
 // Implementation details below.

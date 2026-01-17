@@ -1,5 +1,5 @@
-#include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
 
 using Catch::Approx;
 #include "cubacpp/cubacpp.hh"
@@ -91,7 +91,7 @@ fracerr(double actual, double expected)
 class Integrand2D {
 private:
 public:
-  Integrand2D(){};
+  Integrand2D() {};
 
   double
   operator()(double x, double y) const

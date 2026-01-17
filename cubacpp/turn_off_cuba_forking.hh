@@ -4,7 +4,8 @@
 #include "cuba.h"
 
 namespace cubacpp {
-  inline void turn_off_cuba_forking()
+  inline void
+  turn_off_cuba_forking()
   {
     int const ncores = 0;
     int const maxcores = 0;

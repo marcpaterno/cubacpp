@@ -30,8 +30,8 @@ main()
   cubacpp::IntegrationVolume<2> vol{{-1., -1.}, {1., 1.}};
 
   std::cout << "# integrand name: h2\n"
-      << "# formula: k * 4*u*u / (0.01 + (u-v-1./3.)**2) \n"
-      << "# volume: -1 < u < 1, -1 < v < 1 \n";  
+            << "# formula: k * 4*u*u / (0.01 + (u-v-1./3.)**2) \n"
+            << "# volume: -1 < u < 1, -1 < v < 1 \n";
   std::cout << "alg\tepsrel\tvalue\terrorest\terror\tneval\tnregions\ttime\n";
 
   double epsrel = 0.1;
@@ -44,10 +44,12 @@ main()
   Seconds max_call_time{60.0};
 
   cuhre.flags = 0;
-  time_in_loop(cuhre, h2, epsrel, 1.0, "cuhre_0", max_call_time, std::cout, vol);
+  time_in_loop(
+    cuhre, h2, epsrel, 1.0, "cuhre_0", max_call_time, std::cout, vol);
 
   cuhre.flags = 4;
-  time_in_loop(cuhre, h2, epsrel, 1.0, "cuhre_1", max_call_time, std::cout, vol);
+  time_in_loop(
+    cuhre, h2, epsrel, 1.0, "cuhre_1", max_call_time, std::cout, vol);
 
   time_in_loop(vegas, h2, epsrel, 1.0, "vegas", max_call_time, std::cout, vol);
 }

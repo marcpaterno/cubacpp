@@ -1,5 +1,5 @@
-#include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
 
 using Catch::Approx;
 #include "cubacpp/common_results.hh"
@@ -13,9 +13,7 @@ using Catch::Approx;
 // Global initialization to turn off CUBA forking for all tests
 namespace {
   struct CubaInit {
-    CubaInit() {
-      cubacpp::turn_off_cuba_forking();
-    }
+    CubaInit() { cubacpp::turn_off_cuba_forking(); }
   };
   static CubaInit cuba_initializer;
 }
@@ -32,7 +30,7 @@ double constexpr epsabs = 1.e-12;
 // which takes one or more doubles (or types that can be converted to doubles).
 class StatefulScalarFunction {
 public:
-  explicit StatefulScalarFunction(double mul) : multiplier(mul){};
+  explicit StatefulScalarFunction(double mul) : multiplier(mul) {};
 
   double
   operator()(double x, double y) const
