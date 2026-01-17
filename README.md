@@ -6,6 +6,17 @@ library, and to a lesser extent, to the GSL integration library [GSL](https://ww
 more convenient syntax for use of the CUBA (and GSL) integration routines, made possible
 by the features of the C++ programming language.
 
+## 🚀 Quick Start with VS Code
+
+If you're using VS Code, comprehensive configuration files have been provided in `.vscode/`:
+
+1. **Check dependencies**: Run task "Setup: Check Dependencies"
+2. **Install CUBA**: `brew install cuba` (or see [.vscode/SETUP.md](.vscode/SETUP.md))
+3. **Build**: Press `Cmd+Shift+B`
+4. **Develop**: Full IntelliSense support for code navigation and completion
+
+See [.vscode/README.md](.vscode/README.md) for complete VS Code setup instructions.
+
 ## Obtaining and building the software
 
 ### Obtaining cubacpp

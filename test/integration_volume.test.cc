@@ -1,4 +1,7 @@
-#include "catch2/catch.hpp"
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
+
+using Catch::Approx;
 #include "cubacpp/cubacpp.hh"
 #include "cubacpp/cuhre.hh"
 #include "cubacpp/integration_volume.hh"

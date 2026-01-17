@@ -1,4 +1,7 @@
-#include "catch2/catch.hpp"
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/catch_approx.hpp>
+
+using Catch::Approx;
 #include "cubacpp/common_results.hh"
 #include "cubacpp/cubacpp.hh"
 #include "cubacpp/detail/gsl.hh"
@@ -6,6 +9,16 @@
 #include <array>
 #include <cmath>
 #include <iostream>
+
+// Global initialization to turn off CUBA forking for all tests
+namespace {
+  struct CubaInit {
+    CubaInit() {
+      cubacpp::turn_off_cuba_forking();
+    }
+  };
+  static CubaInit cuba_initializer;
+}
 
 double constexpr pi = 0x1.921fb54442d18p+1;
 double scalar_free_function_6integral =

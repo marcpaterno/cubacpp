@@ -1,0 +1,50 @@
+{
+    "files.associations": {
+        "*.hh": "cpp",
+        "*.cc": "cpp",
+        "array": "cpp",
+        "vector": "cpp",
+        "functional": "cpp",
+        "memory": "cpp",
+        "tuple": "cpp",
+        "utility": "cpp",
+        "type_traits": "cpp",
+        "algorithm": "cpp",
+        "iostream": "cpp",
+        "string": "cpp",
+        "cmath": "cpp"
+    },
+    "C_Cpp.default.cppStandard": "c++17",
+    "C_Cpp.default.cStandard": "c17",
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}",
+        "${workspaceFolder}/cubacpp",
+        "${workspaceFolder}/externals",
+        "${workspaceFolder}/externals/catch2",
+        "${workspaceFolder}/build/deps-install/cuba/include",
+        "${workspaceFolder}/build/deps-install/gsl/include",
+        "${workspaceFolder}/build/_deps/catch2-src/src"
+    ],
+    "C_Cpp.default.compilerPath": "/usr/bin/clang++",
+    "C_Cpp.errorSquiggles": "enabled",
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+    "cmake.configureOnOpen": false,
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.configureSettings": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+    },
+    "cmake.generator": "Ninja",
+    "editor.formatOnSave": false,
+    "files.exclude": {
+        "**/.git": true,
+        "**/.DS_Store": true,
+        "**/build": false
+    },
+    "search.exclude": {
+        "**/build": true,
+        "**/.git": true
+    },
+    "testMate.cpp.test.executables": "build/test/*_test"
+}

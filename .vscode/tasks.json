@@ -1,0 +1,408 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "CMake: Configure",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-B",
+                "${workspaceFolder}/build",
+                "-S",
+                "${workspaceFolder}",
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                "-DCMAKE_CXX_COMPILER=${input:cxxCompiler}"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "problemMatcher": [],
+            "detail": "Configure CMake project and generate compile_commands.json",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        },
+        {
+            "label": "CMake: Configure (Auto)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-B",
+                "${workspaceFolder}/build",
+                "-S",
+                "${workspaceFolder}",
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                "-DUSE_FETCHCONTENT=ON"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "problemMatcher": [],
+            "detail": "Configure CMake project (downloads CUBA & GSL automatically)",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        },
+        {
+            "label": "CMake: Configure (Use System Libraries)",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-B",
+                "${workspaceFolder}/build",
+                "-S",
+                "${workspaceFolder}",
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                "-DUSE_FETCHCONTENT=OFF"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "problemMatcher": [],
+            "detail": "Configure CMake to use system-installed CUBA & GSL",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        },
+        {
+            "label": "CMake: Build All",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--config",
+                "Debug",
+                "--parallel",
+                "4"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "dependsOn": ["CMake: Configure (Auto)"],
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "detail": "Build all targets using CMake",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        },
+        {
+            "label": "CMake: Build Tests Only",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--target",
+                "integration_volume_test",
+                "integrand_traits_test",
+                "integrand_test",
+                "integration_test",
+                "--parallel",
+                "4"
+            ],
+            "group": "build",
+            "dependsOn": ["CMake: Configure (Auto)"],
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "detail": "Build only test executables"
+        },
+        {
+            "label": "CMake: Build Performance Tools",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--target",
+                "performance_comparison",
+                "performance_comparison2",
+                "performance_comparison3",
+                "--parallel",
+                "4"
+            ],
+            "group": "build",
+            "dependsOn": ["CMake: Configure (Auto)"],
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "detail": "Build performance comparison executables"
+        },
+        {
+            "label": "CMake: Clean Build Directory",
+            "type": "shell",
+            "command": "rm",
+            "args": [
+                "-rf",
+                "${workspaceFolder}/build"
+            ],
+            "problemMatcher": [],
+            "detail": "Remove the entire build directory"
+        },
+        {
+            "label": "CMake: Clean Build Artifacts",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "${workspaceFolder}/build",
+                "--target",
+                "clean"
+            ],
+            "problemMatcher": [],
+            "detail": "Clean build artifacts (keep CMake cache)"
+        },
+        {
+            "label": "Test: Run All Tests",
+            "type": "shell",
+            "command": "ctest",
+            "args": [
+                "--test-dir",
+                "${workspaceFolder}/build",
+                "--output-on-failure",
+                "--verbose"
+            ],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "dependsOn": ["CMake: Build Tests Only"],
+            "problemMatcher": [],
+            "detail": "Run all tests with CTest (verbose output)",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        },
+        {
+            "label": "Test: Run Specific Test",
+            "type": "shell",
+            "command": "ctest",
+            "args": [
+                "--test-dir",
+                "${workspaceFolder}/build",
+                "-R",
+                "${input:testName}",
+                "--output-on-failure",
+                "--verbose"
+            ],
+            "group": "test",
+            "dependsOn": ["CMake: Build Tests Only"],
+            "problemMatcher": [],
+            "detail": "Run a specific test by name"
+        },
+        {
+            "label": "Test: Run integration_volume_test",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/integration_volume_test",
+            "args": [],
+            "group": "test",
+            "dependsOn": ["CMake: Build Tests Only"],
+            "problemMatcher": [],
+            "detail": "Run integration_volume_test directly"
+        },
+        {
+            "label": "Test: Run integrand_traits_test",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/integrand_traits_test",
+            "args": [],
+            "group": "test",
+            "dependsOn": ["CMake: Build Tests Only"],
+            "problemMatcher": [],
+            "detail": "Run integrand_traits_test directly"
+        },
+        {
+            "label": "Test: Run integrand_test",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/integrand_test",
+            "args": [],
+            "group": "test",
+            "dependsOn": ["CMake: Build Tests Only"],
+            "problemMatcher": [],
+            "detail": "Run integrand_test directly"
+        },
+        {
+            "label": "Test: Run integration_test",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/integration_test",
+            "args": [],
+            "group": "test",
+            "dependsOn": ["CMake: Build Tests Only"],
+            "problemMatcher": [],
+            "detail": "Run integration_test directly"
+        },
+        {
+            "label": "Performance: Run performance_comparison",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/performance_comparison",
+            "args": [],
+            "group": "none",
+            "dependsOn": ["CMake: Build Performance Tools"],
+            "problemMatcher": [],
+            "detail": "Run performance comparison 1"
+        },
+        {
+            "label": "Performance: Run performance_comparison2",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/performance_comparison2",
+            "args": [],
+            "group": "none",
+            "dependsOn": ["CMake: Build Performance Tools"],
+            "problemMatcher": [],
+            "detail": "Run performance comparison 2"
+        },
+        {
+            "label": "Performance: Run performance_comparison3",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/performance_comparison3",
+            "args": [],
+            "group": "none",
+            "dependsOn": ["CMake: Build Performance Tools"],
+            "problemMatcher": [],
+            "detail": "Run performance comparison 3"
+        },
+        {
+            "label": "Utility: Run two_d_plot",
+            "type": "shell",
+            "command": "${workspaceFolder}/build/test/two_d_plot",
+            "args": [],
+            "group": "none",
+            "dependsOn": ["CMake: Build All"],
+            "problemMatcher": [],
+            "detail": "Run two_d_plot utility"
+        },
+        {
+            "label": "Build and Test: Full Pipeline",
+            "dependsOn": [
+                "CMake: Build All",
+                "Test: Run All Tests"
+            ],
+            "dependsOrder": "sequence",
+            "group": "build",
+            "problemMatcher": [],
+            "detail": "Configure, build everything, and run all tests"
+        },
+        {
+            "label": "CMake: Configure with Custom Paths",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "-B",
+                "${workspaceFolder}/build",
+                "-S",
+                "${workspaceFolder}",
+                "-DCMAKE_BUILD_TYPE=Debug",
+                "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                "-DCUBA_DIR=${input:cubaDir}",
+                "-DGSL_DIR=${input:gslDir}"
+            ],
+            "group": "build",
+            "problemMatcher": [],
+            "detail": "Configure CMake with custom CUBA and GSL paths",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        },
+        {
+            "label": "Setup: Install CUBA via Homebrew",
+            "type": "shell",
+            "command": "brew",
+            "args": [
+                "install",
+                "cuba"
+            ],
+            "problemMatcher": [],
+            "detail": "Install CUBA library using Homebrew (macOS)",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        },
+        {
+            "label": "Setup: Check Dependencies",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "-c",
+                "echo '=== Checking CUBA ===' && (brew list cuba 2>/dev/null || echo '❌ CUBA not installed. Run: brew install cuba') && echo '' && echo '=== Checking GSL ===' && (brew list gsl 2>/dev/null | head -1 || echo '❌ GSL not installed. Run: brew install gsl') && echo '' && echo '=== Checking Compiler ===' && clang++ --version | head -1 && echo '' && echo 'See .vscode/SETUP.md for detailed instructions.'"
+            ],
+            "problemMatcher": [],
+            "detail": "Check if required dependencies (CUBA, GSL) are installed",
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": true,
+                "panel": "shared",
+                "showReuseMessage": false
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "cxxCompiler",
+            "type": "promptString",
+            "description": "C++ compiler path (e.g., /usr/bin/clang++ or g++-7)",
+            "default": "/usr/bin/clang++"
+        },
+        {
+            "id": "testName",
+            "type": "pickString",
+            "description": "Select test to run",
+            "options": [
+                "integration_volume_test",
+                "integrand_traits_test",
+                "integrand_test",
+                "integration_test"
+            ],
+            "default": "integration_test"
+        },
+        {
+            "id": "cubaDir",
+            "type": "promptString",
+            "description": "CUBA installation directory (directory containing include/ and lib/)",
+            "default": "/opt/homebrew"
+        },
+        {
+            "id": "gslDir",
+            "type": "promptString",
+            "description": "GSL installation directory (directory containing include/ and lib/)",
+            "default": "/opt/homebrew"
+        }
+    ]
+}
