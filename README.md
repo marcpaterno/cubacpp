@@ -1,5 +1,11 @@
 ## Multidimensional Integration in C++
 
+![CI](https://github.com/marcpaterno/cubacpp/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![C++](https://img.shields.io/badge/C%2B%2B-17-blue.svg)
+![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos-lightgrey.svg)
+![CMake](https://img.shields.io/badge/cmake-%3E%3D3.15-blue.svg)
+
 `cubacpp` provides a C++ binding for the excellent [CUBA](http://www.feynarts.de/cuba)
 library, and to a lesser extent, to the GSL integration library [GSL](https://www.gnu.org/software/gsl/manual/html_node/Numerical-Integration.html).
 `cubacpp` provides no new integration facilities. It merely provides a
